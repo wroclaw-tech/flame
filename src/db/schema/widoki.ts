@@ -1,0 +1,158 @@
+import { boolean, date, integer, pgView, text } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { rodzajSemestru, statusPropozycji } from "./enums";
+
+export const vSemestr = pgView("v_semestr", {
+  id: integer().notNull(),
+  rokAkademickiId: integer().notNull(),
+  rodzaj: rodzajSemestru().notNull(),
+  oznaczenie: text().notNull(),
+}).as(sql`
+  select
+    s.id,
+    s.rok_akademicki_id,
+    s.rodzaj,
+    r.oznaczenie || case s.rodzaj when 'zimowy' then '-Z' else '-L' end as oznaczenie
+  from semestr s
+  join rok_akademicki r on r.id = s.rok_akademicki_id
+`);
+
+export const vZapotrzebowanie = pgView("v_zapotrzebowanie", {
+  id: integer().notNull(),
+  planPowierzenId: integer().notNull(),
+  formaZajecId: integer().notNull(),
+  liczbaStudentow: integer().notNull(),
+  rzeczywistaLiczbaGrup: integer(),
+  przewidywanaLiczbaGrup: integer().notNull(),
+  liczbaGrup: integer().notNull(),
+  liczbaGodzin: integer().notNull(),
+  godzinyNieobsadzone: integer().notNull(),
+}).as(sql`
+  select
+    z.id,
+    z.plan_powierzen_id,
+    z.forma_zajec_id,
+    z.liczba_studentow,
+    z.rzeczywista_liczba_grup,
+    m.przewidywana_liczba_grup,
+    g.liczba_grup,
+    g.liczba_grup * f.liczba_godzin as liczba_godzin,
+    g.liczba_grup * f.liczba_godzin - p.obsadzone as godziny_nieobsadzone
+  from zapotrzebowanie z
+  join forma_zajec f on f.id = z.forma_zajec_id
+  join kurs k on k.id = f.kurs_id
+  cross join lateral (
+    select greatest(1, z.liczba_studentow / case f.rodzaj
+      when 'W' then case when k.ogolny then 70 else 30 end
+      when 'C' then 25
+      when 'S' then 15
+      else 10
+    end) as przewidywana_liczba_grup
+  ) m
+  cross join lateral (
+    select coalesce(z.rzeczywista_liczba_grup, m.przewidywana_liczba_grup) as liczba_grup
+  ) g
+  cross join lateral (
+    select coalesce(sum(pz.liczba_godzin), 0)::integer as obsadzone
+    from powierzenie_zajec pz
+    where pz.zapotrzebowanie_id = z.id
+  ) p
+`);
+
+export const vPlanPowierzen = pgView("v_plan_powierzen", {
+  id: integer().notNull(),
+  instancjaPlanuId: integer().notNull(),
+  semestrId: integer().notNull(),
+  dataZatwierdzenia: date(),
+  dataPrzekazania: date(),
+  przyczynaOpoznienia: text(),
+  status: text().notNull(),
+}).as(sql`
+  select
+    pp.id,
+    pp.instancja_planu_id,
+    pp.semestr_id,
+    pp.data_zatwierdzenia,
+    pp.data_przekazania,
+    pp.przyczyna_opoznienia,
+    case when pp.data_zatwierdzenia is null then 'wPrzygotowaniu' else 'zatwierdzony' end as status
+  from plan_powierzen pp
+`);
+
+export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
+  id: integer().notNull(),
+  nauczycielAkademickiId: integer().notNull(),
+  rokAkademickiId: integer().notNull(),
+  pensumBazowe: integer().notNull(),
+  pensumPoZnizkach: integer().notNull(),
+  godzinyPowierzone: integer().notNull(),
+  brakujaceGodziny: integer().notNull(),
+  godzinyPonadwymiarowe: integer().notNull(),
+  limitGodzin: integer().notNull(),
+  wymagaZgodyPisemnej: boolean().notNull(),
+}).as(sql`
+  select
+    r.id,
+    r.nauczyciel_akademicki_id,
+    r.rok_akademicki_id,
+    b.pensum_bazowe,
+    pz.pensum_po_znizkach,
+    gp.godziny_powierzone,
+    greatest(pz.pensum_po_znizkach - gp.godziny_powierzone, 0) as brakujace_godziny,
+    greatest(gp.godziny_powierzone - pz.pensum_po_znizkach, 0) as godziny_ponadwymiarowe,
+    round(b.pensum_bazowe * n.limit_maks_procent / 100.0)::integer as limit_godzin,
+    gp.godziny_powierzone * 100 > b.pensum_bazowe * n.prog_zgody_procent as wymaga_zgody_pisemnej
+  from roczne_rozliczenie_pensum r
+  join norma_pensum n
+    on n.grupa_pracownicza = r.grupa_pracownicza and n.stanowisko = r.stanowisko
+  cross join lateral (
+    select round(r.wymiar_etatu * n.pensum_etatowe)::integer as pensum_bazowe
+  ) b
+  cross join lateral (
+    select
+      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa <> 'wazneZadaniaUczelni'), 0) as ograniczone,
+      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa = 'wazneZadaniaUczelni'), 0) as wazne_zadania
+    from znizka_pensum zn
+    where zn.roczne_rozliczenie_pensum_id = r.id
+  ) z
+  cross join lateral (
+    select greatest(
+      greatest(
+        b.pensum_bazowe - z.ograniczone,
+        round(b.pensum_bazowe * n.min_pensum_po_znizkach_procent / 100)
+      ) - z.wazne_zadania,
+      0
+    )::integer as pensum_po_znizkach
+  ) pz
+  cross join lateral (
+    select coalesce(sum(pw.liczba_godzin), 0)::integer as godziny_powierzone
+    from powierzenie_zajec pw
+    join zapotrzebowanie zp on zp.id = pw.zapotrzebowanie_id
+    join plan_powierzen pp on pp.id = zp.plan_powierzen_id
+    join semestr s on s.id = pp.semestr_id
+    where pw.prowadzacy_id = r.nauczyciel_akademicki_id
+      and s.rok_akademicki_id = r.rok_akademicki_id
+  ) gp
+`);
+
+export const vWersjaPropozycji = pgView("v_wersja_propozycji", {
+  id: integer().notNull(),
+  propozycjaPrzydzialuId: integer().notNull(),
+  numer: integer().notNull(),
+  status: statusPropozycji().notNull(),
+  aktualna: boolean().notNull(),
+  wymagaZgodyPisemnej: boolean().notNull(),
+}).as(sql`
+  select
+    w.id,
+    w.propozycja_przydzialu_id,
+    w.numer,
+    w.status,
+    w.numer = max(w.numer) over (partition by w.propozycja_przydzialu_id) as aktualna,
+    coalesce(rr.wymaga_zgody_pisemnej, false) as wymaga_zgody_pisemnej
+  from wersja_propozycji w
+  join propozycja_przydzialu p on p.id = w.propozycja_przydzialu_id
+  join semestr s on s.id = p.semestr_id
+  left join v_roczne_rozliczenie_pensum rr
+    on rr.nauczyciel_akademicki_id = p.prowadzacy_id and rr.rok_akademicki_id = s.rok_akademicki_id
+`);

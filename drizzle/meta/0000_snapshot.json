@@ -1,0 +1,2818 @@
+{
+  "id": "b2f4d9a2-1f87-48e6-919d-3f7d8e78462a",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.wydzial": {
+      "name": "wydzial",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "wydzial_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "nazwa": {
+          "name": "nazwa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skrot": {
+          "name": "skrot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "wydzial_skrot_unique": {
+          "name": "wydzial_skrot_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "skrot"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.etap": {
+      "name": "etap",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "etap_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "plan_studiow_id": {
+          "name": "plan_studiow_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numer": {
+          "name": "numer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "etap_plan_studiow_id_plan_studiow_id_fk": {
+          "name": "etap_plan_studiow_id_plan_studiow_id_fk",
+          "tableFrom": "etap",
+          "tableTo": "plan_studiow",
+          "columnsFrom": [
+            "plan_studiow_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "etap_planStudiowId_numer_unique": {
+          "name": "etap_planStudiowId_numer_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "plan_studiow_id",
+            "numer"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "etap_numer_check": {
+          "name": "etap_numer_check",
+          "value": "\"etap\".\"numer\" between 1 and 8"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.etap_kurs": {
+      "name": "etap_kurs",
+      "schema": "",
+      "columns": {
+        "etap_id": {
+          "name": "etap_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kurs_id": {
+          "name": "kurs_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "etap_kurs_etap_id_etap_id_fk": {
+          "name": "etap_kurs_etap_id_etap_id_fk",
+          "tableFrom": "etap_kurs",
+          "tableTo": "etap",
+          "columnsFrom": [
+            "etap_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "etap_kurs_kurs_id_kurs_id_fk": {
+          "name": "etap_kurs_kurs_id_kurs_id_fk",
+          "tableFrom": "etap_kurs",
+          "tableTo": "kurs",
+          "columnsFrom": [
+            "kurs_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "etap_kurs_etap_id_kurs_id_pk": {
+          "name": "etap_kurs_etap_id_kurs_id_pk",
+          "columns": [
+            "etap_id",
+            "kurs_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.forma_zajec": {
+      "name": "forma_zajec",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "forma_zajec_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "kurs_id": {
+          "name": "kurs_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rodzaj": {
+          "name": "rodzaj",
+          "type": "rodzaj_zajec",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczba_godzin": {
+          "name": "liczba_godzin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "forma_zajec_kurs_id_kurs_id_fk": {
+          "name": "forma_zajec_kurs_id_kurs_id_fk",
+          "tableFrom": "forma_zajec",
+          "tableTo": "kurs",
+          "columnsFrom": [
+            "kurs_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "forma_zajec_kursId_rodzaj_unique": {
+          "name": "forma_zajec_kursId_rodzaj_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kurs_id",
+            "rodzaj"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "forma_zajec_liczba_godzin_check": {
+          "name": "forma_zajec_liczba_godzin_check",
+          "value": "\"forma_zajec\".\"liczba_godzin\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.kierunek": {
+      "name": "kierunek",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "kierunek_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "wydzial_id": {
+          "name": "wydzial_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nazwa": {
+          "name": "nazwa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skrot": {
+          "name": "skrot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "kierunek_wydzial_id_wydzial_id_fk": {
+          "name": "kierunek_wydzial_id_wydzial_id_fk",
+          "tableFrom": "kierunek",
+          "tableTo": "wydzial",
+          "columnsFrom": [
+            "wydzial_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "kierunek_wydzialId_skrot_unique": {
+          "name": "kierunek_wydzialId_skrot_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "wydzial_id",
+            "skrot"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.kurs": {
+      "name": "kurs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "kurs_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "kod": {
+          "name": "kod",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nazwa": {
+          "name": "nazwa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "punkty_ects": {
+          "name": "punkty_ects",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ogolny": {
+          "name": "ogolny",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "kurs_kod_unique": {
+          "name": "kurs_kod_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kod"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.plan_studiow": {
+      "name": "plan_studiow",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "plan_studiow_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "kierunek_id": {
+          "name": "kierunek_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stopien": {
+          "name": "stopien",
+          "type": "stopien_studiow",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "forma_studiow": {
+          "name": "forma_studiow",
+          "type": "forma_studiow",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "obowiazuje_od": {
+          "name": "obowiazuje_od",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "plan_studiow_kierunek_id_kierunek_id_fk": {
+          "name": "plan_studiow_kierunek_id_kierunek_id_fk",
+          "tableFrom": "plan_studiow",
+          "tableTo": "kierunek",
+          "columnsFrom": [
+            "kierunek_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.instancja_planu": {
+      "name": "instancja_planu",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "instancja_planu_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "plan_studiow_id": {
+          "name": "plan_studiow_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestr_rozpoczecia_id": {
+          "name": "semestr_rozpoczecia_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "oznaczenie": {
+          "name": "oznaczenie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "instancja_planu_plan_studiow_id_plan_studiow_id_fk": {
+          "name": "instancja_planu_plan_studiow_id_plan_studiow_id_fk",
+          "tableFrom": "instancja_planu",
+          "tableTo": "plan_studiow",
+          "columnsFrom": [
+            "plan_studiow_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "instancja_planu_semestr_rozpoczecia_id_semestr_id_fk": {
+          "name": "instancja_planu_semestr_rozpoczecia_id_semestr_id_fk",
+          "tableFrom": "instancja_planu",
+          "tableTo": "semestr",
+          "columnsFrom": [
+            "semestr_rozpoczecia_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.plan_powierzen": {
+      "name": "plan_powierzen",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "plan_powierzen_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "instancja_planu_id": {
+          "name": "instancja_planu_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestr_id": {
+          "name": "semestr_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_zatwierdzenia": {
+          "name": "data_zatwierdzenia",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data_przekazania": {
+          "name": "data_przekazania",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "przyczyna_opoznienia": {
+          "name": "przyczyna_opoznienia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "plan_powierzen_instancja_planu_id_instancja_planu_id_fk": {
+          "name": "plan_powierzen_instancja_planu_id_instancja_planu_id_fk",
+          "tableFrom": "plan_powierzen",
+          "tableTo": "instancja_planu",
+          "columnsFrom": [
+            "instancja_planu_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "plan_powierzen_semestr_id_semestr_id_fk": {
+          "name": "plan_powierzen_semestr_id_semestr_id_fk",
+          "tableFrom": "plan_powierzen",
+          "tableTo": "semestr",
+          "columnsFrom": [
+            "semestr_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "plan_powierzen_instancjaPlanuId_semestrId_unique": {
+          "name": "plan_powierzen_instancjaPlanuId_semestrId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "instancja_planu_id",
+            "semestr_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.powierzenie_zajec": {
+      "name": "powierzenie_zajec",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "powierzenie_zajec_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "zapotrzebowanie_id": {
+          "name": "zapotrzebowanie_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczba_godzin": {
+          "name": "liczba_godzin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "po_zatwierdzeniu": {
+          "name": "po_zatwierdzeniu",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "data_modyfikacji": {
+          "name": "data_modyfikacji",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "powierzenie_zajec_zapotrzebowanie_id_zapotrzebowanie_id_fk": {
+          "name": "powierzenie_zajec_zapotrzebowanie_id_zapotrzebowanie_id_fk",
+          "tableFrom": "powierzenie_zajec",
+          "tableTo": "zapotrzebowanie",
+          "columnsFrom": [
+            "zapotrzebowanie_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "powierzenie_zajec_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "powierzenie_zajec_prowadzacy_id_prowadzacy_id_fk",
+          "tableFrom": "powierzenie_zajec",
+          "tableTo": "prowadzacy",
+          "columnsFrom": [
+            "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "powierzenie_zajec_liczba_godzin_check": {
+          "name": "powierzenie_zajec_liczba_godzin_check",
+          "value": "\"powierzenie_zajec\".\"liczba_godzin\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rok_akademicki": {
+      "name": "rok_akademicki",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "rok_akademicki_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "oznaczenie": {
+          "name": "oznaczenie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_rozpoczecia": {
+          "name": "data_rozpoczecia",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rok_akademicki_oznaczenie_unique": {
+          "name": "rok_akademicki_oznaczenie_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "oznaczenie"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.semestr": {
+      "name": "semestr",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "semestr_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "rok_akademicki_id": {
+          "name": "rok_akademicki_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rodzaj": {
+          "name": "rodzaj",
+          "type": "rodzaj_semestru",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "termin_przekazania_powierzen": {
+          "name": "termin_przekazania_powierzen",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "semestr_rok_akademicki_id_rok_akademicki_id_fk": {
+          "name": "semestr_rok_akademicki_id_rok_akademicki_id_fk",
+          "tableFrom": "semestr",
+          "tableTo": "rok_akademicki",
+          "columnsFrom": [
+            "rok_akademicki_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "semestr_rokAkademickiId_rodzaj_unique": {
+          "name": "semestr_rokAkademickiId_rodzaj_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "rok_akademicki_id",
+            "rodzaj"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.zapotrzebowanie": {
+      "name": "zapotrzebowanie",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "zapotrzebowanie_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "plan_powierzen_id": {
+          "name": "plan_powierzen_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "forma_zajec_id": {
+          "name": "forma_zajec_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczba_studentow": {
+          "name": "liczba_studentow",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rzeczywista_liczba_grup": {
+          "name": "rzeczywista_liczba_grup",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "zapotrzebowanie_plan_powierzen_id_plan_powierzen_id_fk": {
+          "name": "zapotrzebowanie_plan_powierzen_id_plan_powierzen_id_fk",
+          "tableFrom": "zapotrzebowanie",
+          "tableTo": "plan_powierzen",
+          "columnsFrom": [
+            "plan_powierzen_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "zapotrzebowanie_forma_zajec_id_forma_zajec_id_fk": {
+          "name": "zapotrzebowanie_forma_zajec_id_forma_zajec_id_fk",
+          "tableFrom": "zapotrzebowanie",
+          "tableTo": "forma_zajec",
+          "columnsFrom": [
+            "forma_zajec_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "zapotrzebowanie_planPowierzenId_formaZajecId_unique": {
+          "name": "zapotrzebowanie_planPowierzenId_formaZajecId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "plan_powierzen_id",
+            "forma_zajec_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "zapotrzebowanie_liczba_studentow_check": {
+          "name": "zapotrzebowanie_liczba_studentow_check",
+          "value": "\"zapotrzebowanie\".\"liczba_studentow\" >= 0"
+        },
+        "zapotrzebowanie_rzeczywista_liczba_grup_check": {
+          "name": "zapotrzebowanie_rzeczywista_liczba_grup_check",
+          "value": "\"zapotrzebowanie\".\"rzeczywista_liczba_grup\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.zgloszenie_dorobienia_grupy": {
+      "name": "zgloszenie_dorobienia_grupy",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "zgloszenie_dorobienia_grupy_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "zapotrzebowanie_id": {
+          "name": "zapotrzebowanie_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_zgloszenia": {
+          "name": "data_zgloszenia",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "liczba_grup": {
+          "name": "liczba_grup",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uzasadnienie": {
+          "name": "uzasadnienie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_zgloszenia",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'oczekujace'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "zgloszenie_dorobienia_grupy_zapotrzebowanie_fk": {
+          "name": "zgloszenie_dorobienia_grupy_zapotrzebowanie_fk",
+          "tableFrom": "zgloszenie_dorobienia_grupy",
+          "tableTo": "zapotrzebowanie",
+          "columnsFrom": [
+            "zapotrzebowanie_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "zgloszenie_dorobienia_grupy_liczba_grup_check": {
+          "name": "zgloszenie_dorobienia_grupy_liczba_grup_check",
+          "value": "\"zgloszenie_dorobienia_grupy\".\"liczba_grup\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.ekspert_zewnetrzny": {
+      "name": "ekspert_zewnetrzny",
+      "schema": "",
+      "columns": {
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "numer_umowy": {
+          "name": "numer_umowy",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ekspert_zewnetrzny_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "ekspert_zewnetrzny_prowadzacy_id_prowadzacy_id_fk",
+          "tableFrom": "ekspert_zewnetrzny",
+          "tableTo": "prowadzacy",
+          "columnsFrom": [
+            "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.kompetencja": {
+      "name": "kompetencja",
+      "schema": "",
+      "columns": {
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kurs_id": {
+          "name": "kurs_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "kompetencja_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "kompetencja_prowadzacy_id_prowadzacy_id_fk",
+          "tableFrom": "kompetencja",
+          "tableTo": "prowadzacy",
+          "columnsFrom": [
+            "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "kompetencja_kurs_id_kurs_id_fk": {
+          "name": "kompetencja_kurs_id_kurs_id_fk",
+          "tableFrom": "kompetencja",
+          "tableTo": "kurs",
+          "columnsFrom": [
+            "kurs_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "kompetencja_prowadzacy_id_kurs_id_pk": {
+          "name": "kompetencja_prowadzacy_id_kurs_id_pk",
+          "columns": [
+            "prowadzacy_id",
+            "kurs_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.konto_uzytkownika": {
+      "name": "konto_uzytkownika",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "konto_uzytkownika_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "login": {
+          "name": "login",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "rola[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aktywne": {
+          "name": "aktywne",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "konto_uzytkownika_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "konto_uzytkownika_prowadzacy_id_prowadzacy_id_fk",
+          "tableFrom": "konto_uzytkownika",
+          "tableTo": "prowadzacy",
+          "columnsFrom": [
+            "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "konto_uzytkownika_login_unique": {
+          "name": "konto_uzytkownika_login_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "login"
+          ]
+        },
+        "konto_uzytkownika_prowadzacyId_unique": {
+          "name": "konto_uzytkownika_prowadzacyId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "prowadzacy_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "konto_uzytkownika_role_check": {
+          "name": "konto_uzytkownika_role_check",
+          "value": "cardinality(\"konto_uzytkownika\".\"role\") >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.nauczyciel_akademicki": {
+      "name": "nauczyciel_akademicki",
+      "schema": "",
+      "columns": {
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "numer_pracownika": {
+          "name": "numer_pracownika",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "nauczyciel_akademicki_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "nauczyciel_akademicki_prowadzacy_id_prowadzacy_id_fk",
+          "tableFrom": "nauczyciel_akademicki",
+          "tableTo": "prowadzacy",
+          "columnsFrom": [
+            "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "nauczyciel_akademicki_numerPracownika_unique": {
+          "name": "nauczyciel_akademicki_numerPracownika_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "numer_pracownika"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.norma_pensum": {
+      "name": "norma_pensum",
+      "schema": "",
+      "columns": {
+        "grupa_pracownicza": {
+          "name": "grupa_pracownicza",
+          "type": "grupa_pracownicza",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stanowisko": {
+          "name": "stanowisko",
+          "type": "stanowisko",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pensum_etatowe": {
+          "name": "pensum_etatowe",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prog_zgody_procent": {
+          "name": "prog_zgody_procent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "limit_maks_procent": {
+          "name": "limit_maks_procent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "min_pensum_po_znizkach_procent": {
+          "name": "min_pensum_po_znizkach_procent",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "norma_pensum_grupa_pracownicza_stanowisko_pk": {
+          "name": "norma_pensum_grupa_pracownicza_stanowisko_pk",
+          "columns": [
+            "grupa_pracownicza",
+            "stanowisko"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.preferencja_prowadzacego": {
+      "name": "preferencja_prowadzacego",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "preferencja_prowadzacego_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestr_id": {
+          "name": "semestr_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kurs_id": {
+          "name": "kurs_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preferowana_forma": {
+          "name": "preferowana_forma",
+          "type": "rodzaj_zajec",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "opis_dostepnosci": {
+          "name": "opis_dostepnosci",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data_zgloszenia": {
+          "name": "data_zgloszenia",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "preferencja_prowadzacego_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "preferencja_prowadzacego_prowadzacy_id_prowadzacy_id_fk",
+          "tableFrom": "preferencja_prowadzacego",
+          "tableTo": "prowadzacy",
+          "columnsFrom": [
+            "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "preferencja_prowadzacego_semestr_id_semestr_id_fk": {
+          "name": "preferencja_prowadzacego_semestr_id_semestr_id_fk",
+          "tableFrom": "preferencja_prowadzacego",
+          "tableTo": "semestr",
+          "columnsFrom": [
+            "semestr_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "preferencja_prowadzacego_kurs_id_kurs_id_fk": {
+          "name": "preferencja_prowadzacego_kurs_id_kurs_id_fk",
+          "tableFrom": "preferencja_prowadzacego",
+          "tableTo": "kurs",
+          "columnsFrom": [
+            "kurs_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.prowadzacy": {
+      "name": "prowadzacy",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "prowadzacy_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "wydzial_id": {
+          "name": "wydzial_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tytul": {
+          "name": "tytul",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "imie": {
+          "name": "imie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nazwisko": {
+          "name": "nazwisko",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "adres_email": {
+          "name": "adres_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "prowadzacy_wydzial_id_wydzial_id_fk": {
+          "name": "prowadzacy_wydzial_id_wydzial_id_fk",
+          "tableFrom": "prowadzacy",
+          "tableTo": "wydzial",
+          "columnsFrom": [
+            "wydzial_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "prowadzacy_adresEmail_unique": {
+          "name": "prowadzacy_adresEmail_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "adres_email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.roczne_rozliczenie_pensum": {
+      "name": "roczne_rozliczenie_pensum",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "roczne_rozliczenie_pensum_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "nauczyciel_akademicki_id": {
+          "name": "nauczyciel_akademicki_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rok_akademicki_id": {
+          "name": "rok_akademicki_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grupa_pracownicza": {
+          "name": "grupa_pracownicza",
+          "type": "grupa_pracownicza",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stanowisko": {
+          "name": "stanowisko",
+          "type": "stanowisko",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wymiar_etatu": {
+          "name": "wymiar_etatu",
+          "type": "numeric(3, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zgoda_prorektora": {
+          "name": "zgoda_prorektora",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "roczne_rozliczenie_pensum_nauczyciel_fk": {
+          "name": "roczne_rozliczenie_pensum_nauczyciel_fk",
+          "tableFrom": "roczne_rozliczenie_pensum",
+          "tableTo": "nauczyciel_akademicki",
+          "columnsFrom": [
+            "nauczyciel_akademicki_id"
+          ],
+          "columnsTo": [
+            "prowadzacy_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "roczne_rozliczenie_pensum_rok_fk": {
+          "name": "roczne_rozliczenie_pensum_rok_fk",
+          "tableFrom": "roczne_rozliczenie_pensum",
+          "tableTo": "rok_akademicki",
+          "columnsFrom": [
+            "rok_akademicki_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "roczne_rozliczenie_pensum_norma_fk": {
+          "name": "roczne_rozliczenie_pensum_norma_fk",
+          "tableFrom": "roczne_rozliczenie_pensum",
+          "tableTo": "norma_pensum",
+          "columnsFrom": [
+            "grupa_pracownicza",
+            "stanowisko"
+          ],
+          "columnsTo": [
+            "grupa_pracownicza",
+            "stanowisko"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "roczne_rozliczenie_pensum_nauczyciel_rok_unique": {
+          "name": "roczne_rozliczenie_pensum_nauczyciel_rok_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "nauczyciel_akademicki_id",
+            "rok_akademicki_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "roczne_rozliczenie_pensum_wymiar_etatu_check": {
+          "name": "roczne_rozliczenie_pensum_wymiar_etatu_check",
+          "value": "\"roczne_rozliczenie_pensum\".\"wymiar_etatu\" > 0 and \"roczne_rozliczenie_pensum\".\"wymiar_etatu\" <= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.znizka_pensum": {
+      "name": "znizka_pensum",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "znizka_pensum_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "roczne_rozliczenie_pensum_id": {
+          "name": "roczne_rozliczenie_pensum_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "podstawa": {
+          "name": "podstawa",
+          "type": "podstawa_znizki",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opis": {
+          "name": "opis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "liczba_godzin": {
+          "name": "liczba_godzin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "znizka_pensum_rozliczenie_fk": {
+          "name": "znizka_pensum_rozliczenie_fk",
+          "tableFrom": "znizka_pensum",
+          "tableTo": "roczne_rozliczenie_pensum",
+          "columnsFrom": [
+            "roczne_rozliczenie_pensum_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "znizka_pensum_liczba_godzin_check": {
+          "name": "znizka_pensum_liczba_godzin_check",
+          "value": "\"znizka_pensum\".\"liczba_godzin\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.analiza_ai": {
+      "name": "analiza_ai",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "analiza_ai_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "odpowiedz_prowadzacego_id": {
+          "name": "odpowiedz_prowadzacego_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rozpoznany_rodzaj": {
+          "name": "rozpoznany_rodzaj",
+          "type": "rodzaj_odpowiedzi",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pewnosc": {
+          "name": "pewnosc",
+          "type": "numeric(3, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wymaga_weryfikacji": {
+          "name": "wymaga_weryfikacji",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zweryfikowana": {
+          "name": "zweryfikowana",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "analiza_ai_odpowiedz_fk": {
+          "name": "analiza_ai_odpowiedz_fk",
+          "tableFrom": "analiza_ai",
+          "tableTo": "odpowiedz_prowadzacego",
+          "columnsFrom": [
+            "odpowiedz_prowadzacego_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "analiza_ai_odpowiedzProwadzacegoId_unique": {
+          "name": "analiza_ai_odpowiedzProwadzacegoId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "odpowiedz_prowadzacego_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "analiza_ai_pewnosc_check": {
+          "name": "analiza_ai_pewnosc_check",
+          "value": "\"analiza_ai\".\"pewnosc\" between 0 and 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.analiza_ai_pozycja": {
+      "name": "analiza_ai_pozycja",
+      "schema": "",
+      "columns": {
+        "analiza_ai_id": {
+          "name": "analiza_ai_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pozycja_propozycji_id": {
+          "name": "pozycja_propozycji_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "analiza_ai_pozycja_analiza_ai_id_analiza_ai_id_fk": {
+          "name": "analiza_ai_pozycja_analiza_ai_id_analiza_ai_id_fk",
+          "tableFrom": "analiza_ai_pozycja",
+          "tableTo": "analiza_ai",
+          "columnsFrom": [
+            "analiza_ai_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "analiza_ai_pozycja_pozycja_fk": {
+          "name": "analiza_ai_pozycja_pozycja_fk",
+          "tableFrom": "analiza_ai_pozycja",
+          "tableTo": "pozycja_propozycji",
+          "columnsFrom": [
+            "pozycja_propozycji_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "analiza_ai_pozycja_analiza_ai_id_pozycja_propozycji_id_pk": {
+          "name": "analiza_ai_pozycja_analiza_ai_id_pozycja_propozycji_id_pk",
+          "columns": [
+            "analiza_ai_id",
+            "pozycja_propozycji_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.odpowiedz_prowadzacego": {
+      "name": "odpowiedz_prowadzacego",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "odpowiedz_prowadzacego_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "wersja_propozycji_id": {
+          "name": "wersja_propozycji_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_otrzymania": {
+          "name": "data_otrzymania",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kanal": {
+          "name": "kanal",
+          "type": "kanal_odpowiedzi",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rodzaj": {
+          "name": "rodzaj",
+          "type": "rodzaj_odpowiedzi",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tresc": {
+          "name": "tresc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "zgoda_na_przekroczenie": {
+          "name": "zgoda_na_przekroczenie",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "odpowiedz_prowadzacego_wersja_fk": {
+          "name": "odpowiedz_prowadzacego_wersja_fk",
+          "tableFrom": "odpowiedz_prowadzacego",
+          "tableTo": "wersja_propozycji",
+          "columnsFrom": [
+            "wersja_propozycji_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pozycja_propozycji": {
+      "name": "pozycja_propozycji",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "pozycja_propozycji_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "wersja_propozycji_id": {
+          "name": "wersja_propozycji_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "powierzenie_zajec_id": {
+          "name": "powierzenie_zajec_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kod_kursu": {
+          "name": "kod_kursu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nazwa_kursu": {
+          "name": "nazwa_kursu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "forma": {
+          "name": "forma",
+          "type": "rodzaj_zajec",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczba_godzin": {
+          "name": "liczba_godzin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pozycja_propozycji_wersja_propozycji_id_wersja_propozycji_id_fk": {
+          "name": "pozycja_propozycji_wersja_propozycji_id_wersja_propozycji_id_fk",
+          "tableFrom": "pozycja_propozycji",
+          "tableTo": "wersja_propozycji",
+          "columnsFrom": [
+            "wersja_propozycji_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "pozycja_propozycji_powierzenie_zajec_id_powierzenie_zajec_id_fk": {
+          "name": "pozycja_propozycji_powierzenie_zajec_id_powierzenie_zajec_id_fk",
+          "tableFrom": "pozycja_propozycji",
+          "tableTo": "powierzenie_zajec",
+          "columnsFrom": [
+            "powierzenie_zajec_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pozycja_propozycji_liczba_godzin_check": {
+          "name": "pozycja_propozycji_liczba_godzin_check",
+          "value": "\"pozycja_propozycji\".\"liczba_godzin\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.propozycja_przydzialu": {
+      "name": "propozycja_przydzialu",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "propozycja_przydzialu_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestr_id": {
+          "name": "semestr_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "propozycja_przydzialu_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "propozycja_przydzialu_prowadzacy_id_prowadzacy_id_fk",
+          "tableFrom": "propozycja_przydzialu",
+          "tableTo": "prowadzacy",
+          "columnsFrom": [
+            "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "propozycja_przydzialu_semestr_id_semestr_id_fk": {
+          "name": "propozycja_przydzialu_semestr_id_semestr_id_fk",
+          "tableFrom": "propozycja_przydzialu",
+          "tableTo": "semestr",
+          "columnsFrom": [
+            "semestr_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "propozycja_przydzialu_prowadzacyId_semestrId_unique": {
+          "name": "propozycja_przydzialu_prowadzacyId_semestrId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "prowadzacy_id",
+            "semestr_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rozwiazanie_uwagi": {
+      "name": "rozwiazanie_uwagi",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "rozwiazanie_uwagi_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "odpowiedz_prowadzacego_id": {
+          "name": "odpowiedz_prowadzacego_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_rozwiazania": {
+          "name": "data_rozwiazania",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sposob": {
+          "name": "sposob",
+          "type": "sposob_rozwiazania",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uzasadnienie": {
+          "name": "uzasadnienie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "wersja_propozycji_id": {
+          "name": "wersja_propozycji_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rozwiazanie_uwagi_wersja_propozycji_id_wersja_propozycji_id_fk": {
+          "name": "rozwiazanie_uwagi_wersja_propozycji_id_wersja_propozycji_id_fk",
+          "tableFrom": "rozwiazanie_uwagi",
+          "tableTo": "wersja_propozycji",
+          "columnsFrom": [
+            "wersja_propozycji_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rozwiazanie_uwagi_odpowiedz_fk": {
+          "name": "rozwiazanie_uwagi_odpowiedz_fk",
+          "tableFrom": "rozwiazanie_uwagi",
+          "tableTo": "odpowiedz_prowadzacego",
+          "columnsFrom": [
+            "odpowiedz_prowadzacego_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rozwiazanie_uwagi_odpowiedzProwadzacegoId_unique": {
+          "name": "rozwiazanie_uwagi_odpowiedzProwadzacegoId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "odpowiedz_prowadzacego_id"
+          ]
+        },
+        "rozwiazanie_uwagi_wersjaPropozycjiId_unique": {
+          "name": "rozwiazanie_uwagi_wersjaPropozycjiId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "wersja_propozycji_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.uwaga_do_pozycji": {
+      "name": "uwaga_do_pozycji",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "uwaga_do_pozycji_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "odpowiedz_prowadzacego_id": {
+          "name": "odpowiedz_prowadzacego_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pozycja_propozycji_id": {
+          "name": "pozycja_propozycji_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zadanie": {
+          "name": "zadanie",
+          "type": "zadanie_zmiany",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "uwaga_do_pozycji_pozycja_propozycji_id_pozycja_propozycji_id_fk": {
+          "name": "uwaga_do_pozycji_pozycja_propozycji_id_pozycja_propozycji_id_fk",
+          "tableFrom": "uwaga_do_pozycji",
+          "tableTo": "pozycja_propozycji",
+          "columnsFrom": [
+            "pozycja_propozycji_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "uwaga_do_pozycji_odpowiedz_fk": {
+          "name": "uwaga_do_pozycji_odpowiedz_fk",
+          "tableFrom": "uwaga_do_pozycji",
+          "tableTo": "odpowiedz_prowadzacego",
+          "columnsFrom": [
+            "odpowiedz_prowadzacego_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.wersja_propozycji": {
+      "name": "wersja_propozycji",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "wersja_propozycji_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "propozycja_przydzialu_id": {
+          "name": "propozycja_przydzialu_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numer": {
+          "name": "numer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data_wyslania": {
+          "name": "data_wyslania",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "termin_odpowiedzi": {
+          "name": "termin_odpowiedzi",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_propozycji",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'wyslana'"
+        },
+        "data_akceptacji": {
+          "name": "data_akceptacji",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dodatkowa_informacja": {
+          "name": "dodatkowa_informacja",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "wersja_propozycji_propozycja_fk": {
+          "name": "wersja_propozycji_propozycja_fk",
+          "tableFrom": "wersja_propozycji",
+          "tableTo": "propozycja_przydzialu",
+          "columnsFrom": [
+            "propozycja_przydzialu_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "wersja_propozycji_propozycjaPrzydzialuId_numer_unique": {
+          "name": "wersja_propozycji_propozycjaPrzydzialuId_numer_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "propozycja_przydzialu_id",
+            "numer"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "wersja_propozycji_numer_check": {
+          "name": "wersja_propozycji_numer_check",
+          "value": "\"wersja_propozycji\".\"numer\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.forma_studiow": {
+      "name": "forma_studiow",
+      "schema": "public",
+      "values": [
+        "stacjonarne",
+        "niestacjonarne"
+      ]
+    },
+    "public.grupa_pracownicza": {
+      "name": "grupa_pracownicza",
+      "schema": "public",
+      "values": [
+        "badawczoDydaktyczna",
+        "dydaktyczna"
+      ]
+    },
+    "public.kanal_odpowiedzi": {
+      "name": "kanal_odpowiedzi",
+      "schema": "public",
+      "values": [
+        "formularz",
+        "email"
+      ]
+    },
+    "public.podstawa_znizki": {
+      "name": "podstawa_znizki",
+      "schema": "public",
+      "values": [
+        "pelnionaFunkcja",
+        "osiagnieciaNaukowe",
+        "wazneZadaniaUczelni",
+        "inna"
+      ]
+    },
+    "public.rodzaj_odpowiedzi": {
+      "name": "rodzaj_odpowiedzi",
+      "schema": "public",
+      "values": [
+        "zgoda",
+        "odmowa",
+        "prosbaOZmiane"
+      ]
+    },
+    "public.rodzaj_semestru": {
+      "name": "rodzaj_semestru",
+      "schema": "public",
+      "values": [
+        "zimowy",
+        "letni"
+      ]
+    },
+    "public.rodzaj_zajec": {
+      "name": "rodzaj_zajec",
+      "schema": "public",
+      "values": [
+        "W",
+        "C",
+        "L",
+        "P",
+        "S"
+      ]
+    },
+    "public.rola": {
+      "name": "rola",
+      "schema": "public",
+      "values": [
+        "osobaDokonujacaPowierzen",
+        "prowadzacy",
+        "pracownikDzialuKsztalcenia",
+        "administrator"
+      ]
+    },
+    "public.sposob_rozwiazania": {
+      "name": "sposob_rozwiazania",
+      "schema": "public",
+      "values": [
+        "zmianaPowierzen",
+        "odrzucenie"
+      ]
+    },
+    "public.stanowisko": {
+      "name": "stanowisko",
+      "schema": "public",
+      "values": [
+        "profesor",
+        "profesorUczelni",
+        "adiunkt",
+        "asystent",
+        "starszyWykladowca",
+        "wykladowca",
+        "lektor",
+        "instruktor"
+      ]
+    },
+    "public.status_propozycji": {
+      "name": "status_propozycji",
+      "schema": "public",
+      "values": [
+        "wyslana",
+        "zaakceptowana",
+        "zaakceptowanaMilczaco",
+        "zgloszonoUwagi",
+        "rozwiazana"
+      ]
+    },
+    "public.status_zgloszenia": {
+      "name": "status_zgloszenia",
+      "schema": "public",
+      "values": [
+        "oczekujace",
+        "zrealizowane",
+        "odrzucone"
+      ]
+    },
+    "public.stopien_studiow": {
+      "name": "stopien_studiow",
+      "schema": "public",
+      "values": [
+        "I",
+        "II"
+      ]
+    },
+    "public.zadanie_zmiany": {
+      "name": "zadanie_zmiany",
+      "schema": "public",
+      "values": [
+        "rezygnacja",
+        "zmianaLiczbyGodzin",
+        "innaZmiana"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {
+    "public.v_plan_powierzen": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instancjaPlanuId": {
+          "name": "instancjaPlanuId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestrId": {
+          "name": "semestrId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dataZatwierdzenia": {
+          "name": "dataZatwierdzenia",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dataPrzekazania": {
+          "name": "dataPrzekazania",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "przyczynaOpoznienia": {
+          "name": "przyczynaOpoznienia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "\n  select\n    pp.id,\n    pp.instancja_planu_id,\n    pp.semestr_id,\n    pp.data_zatwierdzenia,\n    pp.data_przekazania,\n    pp.przyczyna_opoznienia,\n    case when pp.data_zatwierdzenia is null then 'wPrzygotowaniu' else 'zatwierdzony' end as status\n  from plan_powierzen pp\n",
+      "name": "v_plan_powierzen",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.v_roczne_rozliczenie_pensum": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nauczycielAkademickiId": {
+          "name": "nauczycielAkademickiId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rokAkademickiId": {
+          "name": "rokAkademickiId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pensumBazowe": {
+          "name": "pensumBazowe",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pensumPoZnizkach": {
+          "name": "pensumPoZnizkach",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "godzinyPowierzone": {
+          "name": "godzinyPowierzone",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "brakujaceGodziny": {
+          "name": "brakujaceGodziny",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "godzinyPonadwymiarowe": {
+          "name": "godzinyPonadwymiarowe",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "limitGodzin": {
+          "name": "limitGodzin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wymagaZgodyPisemnej": {
+          "name": "wymagaZgodyPisemnej",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "\n  select\n    r.id,\n    r.nauczyciel_akademicki_id,\n    r.rok_akademicki_id,\n    b.pensum_bazowe,\n    pz.pensum_po_znizkach,\n    gp.godziny_powierzone,\n    greatest(pz.pensum_po_znizkach - gp.godziny_powierzone, 0) as brakujace_godziny,\n    greatest(gp.godziny_powierzone - pz.pensum_po_znizkach, 0) as godziny_ponadwymiarowe,\n    round(b.pensum_bazowe * n.limit_maks_procent / 100.0)::integer as limit_godzin,\n    gp.godziny_powierzone * 100 > b.pensum_bazowe * n.prog_zgody_procent as wymaga_zgody_pisemnej\n  from roczne_rozliczenie_pensum r\n  join norma_pensum n\n    on n.grupa_pracownicza = r.grupa_pracownicza and n.stanowisko = r.stanowisko\n  cross join lateral (\n    select round(r.wymiar_etatu * n.pensum_etatowe)::integer as pensum_bazowe\n  ) b\n  cross join lateral (\n    select\n      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa <> 'wazneZadaniaUczelni'), 0) as ograniczone,\n      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa = 'wazneZadaniaUczelni'), 0) as wazne_zadania\n    from znizka_pensum zn\n    where zn.roczne_rozliczenie_pensum_id = r.id\n  ) z\n  cross join lateral (\n    select greatest(\n      greatest(\n        b.pensum_bazowe - z.ograniczone,\n        round(b.pensum_bazowe * n.min_pensum_po_znizkach_procent / 100)\n      ) - z.wazne_zadania,\n      0\n    )::integer as pensum_po_znizkach\n  ) pz\n  cross join lateral (\n    select coalesce(sum(pw.liczba_godzin), 0)::integer as godziny_powierzone\n    from powierzenie_zajec pw\n    join zapotrzebowanie zp on zp.id = pw.zapotrzebowanie_id\n    join plan_powierzen pp on pp.id = zp.plan_powierzen_id\n    join semestr s on s.id = pp.semestr_id\n    where pw.prowadzacy_id = r.nauczyciel_akademicki_id\n      and s.rok_akademicki_id = r.rok_akademicki_id\n  ) gp\n",
+      "name": "v_roczne_rozliczenie_pensum",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.v_semestr": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rokAkademickiId": {
+          "name": "rokAkademickiId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rodzaj": {
+          "name": "rodzaj",
+          "type": "rodzaj_semestru",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "oznaczenie": {
+          "name": "oznaczenie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "\n  select\n    s.id,\n    s.rok_akademicki_id,\n    s.rodzaj,\n    r.oznaczenie || case s.rodzaj when 'zimowy' then '-Z' else '-L' end as oznaczenie\n  from semestr s\n  join rok_akademicki r on r.id = s.rok_akademicki_id\n",
+      "name": "v_semestr",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.v_wersja_propozycji": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "propozycjaPrzydzialuId": {
+          "name": "propozycjaPrzydzialuId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numer": {
+          "name": "numer",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_propozycji",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aktualna": {
+          "name": "aktualna",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wymagaZgodyPisemnej": {
+          "name": "wymagaZgodyPisemnej",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "\n  select\n    w.id,\n    w.propozycja_przydzialu_id,\n    w.numer,\n    w.status,\n    w.numer = max(w.numer) over (partition by w.propozycja_przydzialu_id) as aktualna,\n    coalesce(rr.wymaga_zgody_pisemnej, false) as wymaga_zgody_pisemnej\n  from wersja_propozycji w\n  join propozycja_przydzialu p on p.id = w.propozycja_przydzialu_id\n  join semestr s on s.id = p.semestr_id\n  left join v_roczne_rozliczenie_pensum rr\n    on rr.nauczyciel_akademicki_id = p.prowadzacy_id and rr.rok_akademicki_id = s.rok_akademicki_id\n",
+      "name": "v_wersja_propozycji",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
+    "public.v_zapotrzebowanie": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "planPowierzenId": {
+          "name": "planPowierzenId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "formaZajecId": {
+          "name": "formaZajecId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczbaStudentow": {
+          "name": "liczbaStudentow",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rzeczywistaLiczbaGrup": {
+          "name": "rzeczywistaLiczbaGrup",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "przewidywanaLiczbaGrup": {
+          "name": "przewidywanaLiczbaGrup",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczbaGrup": {
+          "name": "liczbaGrup",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczbaGodzin": {
+          "name": "liczbaGodzin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "godzinyNieobsadzone": {
+          "name": "godzinyNieobsadzone",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "\n  select\n    z.id,\n    z.plan_powierzen_id,\n    z.forma_zajec_id,\n    z.liczba_studentow,\n    z.rzeczywista_liczba_grup,\n    m.przewidywana_liczba_grup,\n    g.liczba_grup,\n    g.liczba_grup * f.liczba_godzin as liczba_godzin,\n    g.liczba_grup * f.liczba_godzin - p.obsadzone as godziny_nieobsadzone\n  from zapotrzebowanie z\n  join forma_zajec f on f.id = z.forma_zajec_id\n  join kurs k on k.id = f.kurs_id\n  cross join lateral (\n    select greatest(1, z.liczba_studentow / case f.rodzaj\n      when 'W' then case when k.ogolny then 70 else 30 end\n      when 'C' then 25\n      when 'S' then 15\n      else 10\n    end) as przewidywana_liczba_grup\n  ) m\n  cross join lateral (\n    select coalesce(z.rzeczywista_liczba_grup, m.przewidywana_liczba_grup) as liczba_grup\n  ) g\n  cross join lateral (\n    select coalesce(sum(pz.liczba_godzin), 0)::integer as obsadzone\n    from powierzenie_zajec pz\n    where pz.zapotrzebowanie_id = z.id\n  ) p\n",
+      "name": "v_zapotrzebowanie",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    }
+  },
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
