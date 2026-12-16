@@ -1,6 +1,6 @@
 import * as schema from "../../db/schema";
+import type { Dane } from "../dane";
 import { grupyPracownicze, kluczNormy, normyPensum } from "../data/normy";
-import { eksperci, nauczyciele, preferencje } from "../data/prowadzacy";
 import { czas, indeks, type Indeks, type Tx } from "./wspolne";
 
 type Klucze = {
@@ -10,7 +10,11 @@ type Klucze = {
   semestrId: Indeks<number>;
 };
 
-export async function wstawProwadzacych(tx: Tx, { wydzialId, kursId, rokId, semestrId }: Klucze) {
+export async function wstawProwadzacych(
+  tx: Tx,
+  { nauczyciele, eksperci, preferencje }: Dane,
+  { wydzialId, kursId, rokId, semestrId }: Klucze,
+) {
   const grupaId = indeks<number>("grupa pracownicza");
   for (const g of await tx.insert(schema.grupaPracownicza).values(grupyPracownicze).returning()) {
     grupaId.set(g.nazwa, g.id);
@@ -38,6 +42,7 @@ export async function wstawProwadzacych(tx: Tx, { wydzialId, kursId, rokId, seme
       })
       .returning();
     prowadzacyId.set(o.adresEmail, wiersz!.id);
+    if (!o.kompetencje.length) continue;
     await tx
       .insert(schema.kompetencja)
       .values(o.kompetencje.map((kod) => ({ prowadzacyId: wiersz!.id, kursId: kursId.get(kod) })));

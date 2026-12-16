@@ -1,10 +1,10 @@
 import * as schema from "../../db/schema";
-import { konta } from "../data/konta";
+import type { Dane } from "../dane";
 import type { Indeks, Tx } from "./wspolne";
 
 type Klucze = { prowadzacyId: Indeks<number>; wydzialId: Indeks<number> };
 
-export async function wstawKonta(tx: Tx, { prowadzacyId, wydzialId }: Klucze) {
+export async function wstawKonta(tx: Tx, { konta }: Dane, { prowadzacyId, wydzialId }: Klucze) {
   await tx.insert(schema.kontoUzytkownika).values(
     konta.map((k) => ({
       login: k.login,

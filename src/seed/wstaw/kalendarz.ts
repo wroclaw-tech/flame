@@ -1,8 +1,8 @@
 import * as schema from "../../db/schema";
-import { lataAkademickie } from "../data/kalendarz";
+import type { Dane } from "../dane";
 import { indeks, type Tx } from "./wspolne";
 
-export async function wstawKalendarz(tx: Tx) {
+export async function wstawKalendarz(tx: Tx, { lataAkademickie }: Dane) {
   const rokId = indeks<number>("rok akademicki");
   const semestrId = indeks<number>("semestr");
   for (const r of lataAkademickie) {

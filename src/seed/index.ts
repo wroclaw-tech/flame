@@ -9,6 +9,9 @@ import { wstawProgram } from "./wstaw/program";
 import { wstawPropozycje } from "./wstaw/propozycje";
 import { wstawProwadzacych } from "./wstaw/prowadzacy";
 import type { Tx } from "./wstaw/wspolne";
+import { daneDemo } from "./data";
+import { wczytajObsade } from "./obsada";
+import { wypiszScenariusze } from "./scenariusze";
 
 async function wyczysc(tx: Tx) {
   const tabele = Object.values(schema)
@@ -18,16 +21,21 @@ async function wyczysc(tx: Tx) {
 }
 
 try {
+  const dane = process.argv.includes("--demo") ? daneDemo : await wczytajObsade();
   await db.transaction(async (tx) => {
     await wyczysc(tx);
-    const program = await wstawProgram(tx);
-    const kalendarz = await wstawKalendarz(tx);
-    const { prowadzacyId } = await wstawProwadzacych(tx, { ...program, ...kalendarz });
-    const { powierzenieId } = await wstawPowierzenia(tx, { ...program, ...kalendarz, prowadzacyId });
-    await wstawPropozycje(tx, { ...program, ...kalendarz, prowadzacyId, powierzenieId });
-    await wstawKonta(tx, { ...program, prowadzacyId });
+    const program = await wstawProgram(tx, dane);
+    const kalendarz = await wstawKalendarz(tx, dane);
+    const { prowadzacyId } = await wstawProwadzacych(tx, dane, { ...program, ...kalendarz });
+    const { powierzenieId } = await wstawPowierzenia(tx, dane, { ...program, ...kalendarz, prowadzacyId });
+    await wstawPropozycje(tx, dane, { ...program, ...kalendarz, prowadzacyId, powierzenieId });
+    await wstawKonta(tx, dane, { ...program, prowadzacyId });
   });
-  console.log("Dane przykładowe zostały wczytane.");
+  console.log("Dane zostały wczytane.");
+  await wypiszScenariusze();
+} catch (blad) {
+  console.error(blad instanceof Error ? blad.message : blad);
+  process.exitCode = 1;
 } finally {
   await client.end();
 }

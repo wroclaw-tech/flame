@@ -19,6 +19,8 @@ bun run db:migrate
 bun run db:seed
 ```
 
+`db:seed` wymaga lokalnej kopii arkusza obsady (zob. [Dane z arkusza obsady](#dane-z-arkusza-obsady)). Bez arkusza można użyć danych fikcyjnych: `bun run db:seed:demo`.
+
 Baza nasłuchuje na `localhost:5438` (użytkownik, hasło i baza: `flame`).
 
 ## Skrypty
@@ -28,14 +30,34 @@ Baza nasłuchuje na `localhost:5438` (użytkownik, hasło i baza: `flame`).
 | `db:up` / `db:down` | uruchomienie / zatrzymanie kontenera PostgreSQL |
 | `db:generate` | wygenerowanie migracji ze schematu |
 | `db:migrate` | zastosowanie migracji |
-| `db:seed` | wyczyszczenie tabel i wczytanie danych przykładowych |
-| `db:reset` | usunięcie wolumenu bazy, ponowne utworzenie, migracje i dane przykładowe |
+| `db:seed` | wyczyszczenie tabel i wczytanie danych z arkusza obsady |
+| `db:seed:demo` | wyczyszczenie tabel i wczytanie danych fikcyjnych |
+| `db:reset` / `db:reset:demo` | usunięcie wolumenu bazy, ponowne utworzenie, migracje i dane z arkusza / fikcyjne |
 | `db:studio` | Drizzle Studio |
 | `typecheck` | sprawdzenie typów |
 
-## Dane przykładowe
+## Dane z arkusza obsady
 
-Seed (`src/seed/`) opisuje rok akademicki 2026/27 na Wydziale Informatyki i Telekomunikacji (W4N) oraz jeden plan Wydziału Zarządzania (W8N).
+Umieść plik `OBSADA_2023_24_lato_23_11.xlsm` w katalogu `dane/` (inną ścieżkę można podać w zmiennej `OBSADA_XLSM`) i uruchom `bun run db:seed`. Arkusz zawiera dane osobowe, a repozytorium jest publiczne, dlatego w Git znajduje się tylko kod odczytujący plik – **nie dodawaj arkusza ani eksportu bazy do repozytorium**.
+
+Z arkusza pochodzą prowadzący, kursy, liczba studentów i grup oraz obsada. Obsada z roku 2023/24 jest wczytywana jako rok 2026/27. Program studiów IST I stopnia (kody, godziny, ECTS) pochodzi z [sylabusa cyklu 2025/26](https://sylabus.usos.pwr.edu.pl/public/api/education-program-document/show/25-ist-1-s-1) i jest stosowany do wszystkich roczników tego kierunku.
+
+Wartości, których nie ma w źródłach:
+
+- kody kursów pozostałych kierunków są umowne (np. `INS-I-S3-02`), a ich ECTS wynosi 0,
+- adresy e-mail (`@flame.test`) i numery pracowników są sztuczne,
+- wymiar etatu i zniżki są oszacowane na podstawie pensum z arkusza,
+- doktoranci i osoby spoza wydziału są zapisani jako eksperci zewnętrzni,
+- propozycje, odpowiedzi, preferencje i zatwierdzenia planów są wygenerowane na potrzeby testów,
+- kursy z arkusza, których nie ma w aktualnym sylabusie, są pomijane (seed wypisuje ich listę).
+
+Konta: `prodziekan.w4n`, `prodziekan.w8n` (osoby dokonujące powierzeń), `dzial.ksztalcenia`, `admin`.
+
+Po wczytaniu seed wypisuje przykładowe dane do sprawdzenia UC06, UC12 i UC17. Tokeny propozycji są takie same jak w danych fikcyjnych. UC09: semestr 2026/27-L, a brak planów (K2) – 2025/26-L.
+
+## Dane fikcyjne
+
+`bun run db:seed:demo` opisuje rok akademicki 2026/27 na Wydziale Informatyki i Telekomunikacji (W4N) oraz jeden plan Wydziału Zarządzania (W8N).
 
 Konta: `adam.lewandowski` (osoba dokonująca powierzeń, W4N), `barbara.wozniak` (osoba dokonująca powierzeń, W8N), `joanna.krawczyk` (dział kształcenia), `admin`.
 
@@ -53,7 +75,7 @@ Konta: `adam.lewandowski` (osoba dokonująca powierzeń, W4N), `barbara.wozniak`
 | UC12 | upłynął termin (K1) | token `00000000-0000-4000-8000-000000000004` |
 | UC17 | zatwierdzony plan ze zmianą po zatwierdzeniu i dwa plany w przygotowaniu | semestr 2026/27-L |
 
-Termin odpowiedzi otwartych propozycji to 14 dni od uruchomienia seeda – po tym czasie wystarczy ponowić `bun run db:seed`.
+Termin odpowiedzi otwartych propozycji to 14 dni od uruchomienia seeda – po tym czasie wystarczy ponownie uruchomić seed.
 
 Limit za zgodą prorektora (300%) jest wartością przykładową: RB6 nie podaje górnej granicy.
 
@@ -61,5 +83,6 @@ Limit za zgodą prorektora (300%) jest wartością przykładową: RB6 nie podaje
 
 - `src/db/schema/` — tabele, typy wyliczeniowe, widoki i relacje
 - `src/db/client.ts` — klient bazy danych
-- `src/seed/` — skrypt wczytujący dane przykładowe (`data/` — dane w podziale na obszary)
+- `src/seed/` — skrypt wczytujący dane (`data/` — dane fikcyjne, `obsada/` — odczyt arkusza i program z sylabusa, `wstaw/` — zapis do bazy)
+- `dane/` — lokalny arkusz obsady, ignorowany przez Git
 - `drizzle/` — wygenerowane migracje SQL

@@ -1,5 +1,6 @@
 import * as schema from "../../db/schema";
-import { propozycje, type Odpowiedz } from "../data/propozycje";
+import type { Dane } from "../dane";
+import type { Odpowiedz } from "../data/propozycje";
 import { kluczPowierzenia } from "./powierzenia";
 import { czas, indeks, type Indeks, type Tx } from "./wspolne";
 
@@ -10,7 +11,11 @@ type Klucze = {
   powierzenieId: Indeks<number>;
 };
 
-export async function wstawPropozycje(tx: Tx, { prowadzacyId, semestrId, nazwaKursu, powierzenieId }: Klucze) {
+export async function wstawPropozycje(
+  tx: Tx,
+  { propozycje }: Dane,
+  { prowadzacyId, semestrId, nazwaKursu, powierzenieId }: Klucze,
+) {
   for (const prop of propozycje) {
     const wersjaId = indeks<number>(`wersja propozycji ${prop.prowadzacy} ${prop.semestr}`);
     const rozwiazania: { odpowiedzId: number; rozwiazanie: NonNullable<Odpowiedz["rozwiazanie"]> }[] = [];

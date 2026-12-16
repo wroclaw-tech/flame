@@ -1,9 +1,8 @@
 import * as schema from "../../db/schema";
-import { kierunki, kursy, planyStudiow } from "../data/program";
-import { wydzialy } from "../data/wydzialy";
+import type { Dane } from "../dane";
 import { indeks, type Tx } from "./wspolne";
 
-export async function wstawProgram(tx: Tx) {
+export async function wstawProgram(tx: Tx, { wydzialy, kierunki, kursy, planyStudiow }: Dane) {
   const wydzialId = indeks<number>("wydzial");
   for (const w of await tx.insert(schema.wydzial).values(wydzialy).returning()) wydzialId.set(w.skrot, w.id);
 
@@ -31,6 +30,7 @@ export async function wstawProgram(tx: Tx) {
       rodzaj: rodzaj as keyof typeof k.formy,
       liczbaGodzin: liczbaGodzin!,
     }));
+    if (!formy.length) continue;
     for (const f of await tx.insert(schema.formaZajec).values(formy).returning()) {
       formaZajecId.set(`${k.kod} ${f.rodzaj}`, f.id);
     }
