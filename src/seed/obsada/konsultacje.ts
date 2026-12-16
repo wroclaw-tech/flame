@@ -36,11 +36,12 @@ function policzObciazenia(zajecia: Zajecia[], nauczyciele: NauczycielAkademicki[
   const wynik = new Map<string, Obciazenie>();
   const wgOsoby = pogrupuj(zajecia);
   for (const n of nauczyciele) {
-    const { grupaPracownicza, stanowisko, wymiarEtatu } = n.rozliczenia[0]!;
+    const { grupaPracownicza, stanowisko, wymiarEtatu, inneGodziny = [] } = n.rozliczenia[0]!;
     const norma = normyPensum.find((x) => x.grupaPracownicza === grupaPracownicza && x.stanowisko === stanowisko)!;
     const { progZgodyPisemnej } = grupyPracownicze.find((g) => g.nazwa === grupaPracownicza)!;
     const bazowe = Math.round(norma.pensumBazowe * Number(wymiarEtatu));
-    const godziny = (wgOsoby.get(n.adresEmail) ?? []).reduce((s, z) => s + z.powierzenie.liczbaGodzin, 0);
+    const inne = inneGodziny.reduce((s, g) => s + g.liczbaGodzin, 0);
+    const godziny = (wgOsoby.get(n.adresEmail) ?? []).reduce((s, z) => s + z.powierzenie.liczbaGodzin, inne);
     wynik.set(n.adresEmail, {
       wymagaZgody: godziny * 100 > bazowe * progZgodyPisemnej,
       ponadLimit: godziny * 100 > bazowe * norma.limitMaksymalny,

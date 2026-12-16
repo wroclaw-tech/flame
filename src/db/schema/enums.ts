@@ -38,3 +38,14 @@ export const rodzajOdpowiedzi = pgEnum("rodzaj_odpowiedzi", ["zgoda", "odmowa", 
 export const kanalOdpowiedzi = pgEnum("kanal_odpowiedzi", ["formularz", "email"]);
 export const zadanieZmiany = pgEnum("zadanie_zmiany", ["rezygnacja", "zmianaLiczbyGodzin", "innaZmiana"]);
 export const sposobRozwiazania = pgEnum("sposob_rozwiazania", ["zmianaPowierzen", "odrzucenie"]);
+export const rodzajInnychGodzin = pgEnum("rodzaj_innych_godzin", ["pracaDyplomowa", "opiekaNadDoktorantami", "inne"]);
+export const rodzajWiadomosci = pgEnum("rodzaj_wiadomosci", [
+  "propozycja",
+  "przypomnienie",
+  "potwierdzenieOdpowiedzi",
+  "rozwiazanieUwagi",
+  "zatwierdzeniePlanu",
+  "dorobienieGrupy",
+  "kartaPowierzen",
+]);
+export const statusWiadomosci = pgEnum("status_wiadomosci", ["oczekuje", "wyslana", "blad"]);

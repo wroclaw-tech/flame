@@ -76,7 +76,7 @@ export const tokeny = {
 
 export const propozycje: Propozycja[] = [
   {
-    prowadzacy: "anna.kowalska@pwr.edu.pl",
+    prowadzacy: "anna.kowalska@flame.test",
     semestr: "2026/27-Z",
     wersje: [
       {
@@ -133,7 +133,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "piotr.nowak@pwr.edu.pl",
+    prowadzacy: "piotr.nowak@flame.test",
     semestr: "2026/27-Z",
     wersje: [
       {
@@ -153,7 +153,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "adam.lewandowski@pwr.edu.pl",
+    prowadzacy: "adam.lewandowski@flame.test",
     semestr: "2026/27-Z",
     wersje: [
       {
@@ -171,7 +171,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "tomasz.wisniewski@pwr.edu.pl",
+    prowadzacy: "tomasz.wisniewski@flame.test",
     semestr: "2026/27-Z",
     wersje: [
       {
@@ -189,7 +189,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "ewa.zajac@pwr.edu.pl",
+    prowadzacy: "ewa.zajac@flame.test",
     semestr: "2026/27-Z",
     wersje: [
       {
@@ -226,7 +226,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "marek.dabrowski@pwr.edu.pl",
+    prowadzacy: "marek.dabrowski@flame.test",
     semestr: "2026/27-Z",
     wersje: [
       {
@@ -276,7 +276,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "anna.kowalska@pwr.edu.pl",
+    prowadzacy: "anna.kowalska@flame.test",
     semestr: "2026/27-L",
     wersje: [
       {
@@ -293,7 +293,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "piotr.nowak@pwr.edu.pl",
+    prowadzacy: "piotr.nowak@flame.test",
     semestr: "2026/27-L",
     wersje: [
       {
@@ -348,7 +348,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "adam.lewandowski@pwr.edu.pl",
+    prowadzacy: "adam.lewandowski@flame.test",
     semestr: "2026/27-L",
     wersje: [
       {
@@ -364,7 +364,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "ewa.zajac@pwr.edu.pl",
+    prowadzacy: "ewa.zajac@flame.test",
     semestr: "2026/27-L",
     wersje: [
       {
@@ -395,7 +395,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "tomasz.wisniewski@pwr.edu.pl",
+    prowadzacy: "tomasz.wisniewski@flame.test",
     semestr: "2026/27-L",
     wersje: [
       {
@@ -411,7 +411,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "katarzyna.wojcik@pwr.edu.pl",
+    prowadzacy: "katarzyna.wojcik@flame.test",
     semestr: "2026/27-L",
     wersje: [
       {
@@ -432,7 +432,7 @@ export const propozycje: Propozycja[] = [
     ],
   },
   {
-    prowadzacy: "pawel.kaczmarek@pwr.edu.pl",
+    prowadzacy: "pawel.kaczmarek@flame.test",
     semestr: "2026/27-L",
     wersje: [
       {

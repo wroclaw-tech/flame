@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Brak połączenia · FLAME</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { min-height: 100svh; margin: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
+      h1 { font-size: 20px; margin: 8px 0 0; }
+      p { margin: 0; opacity: 0.7; max-width: 36ch; }
+      button { font: inherit; font-weight: 500; color: #fff; background: #d4380d; border: 0; border-radius: 10px; padding: 8px 16px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <img src="/ikony/192.png" width="56" height="56" alt="" />
+    <h1>Brak połączenia</h1>
+    <p>Ta strona wczyta się sama, gdy wróci sieć.</p>
+    <button onclick="location.reload()">Spróbuj ponownie</button>
+    <script>addEventListener("online", () => location.reload());</script>
+  </body>
+</html>

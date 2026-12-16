@@ -4,5 +4,7 @@ export * from "./program";
 export * from "./organizacja";
 export * from "./prowadzacy";
 export * from "./propozycje";
+export * from "./system";
+export * from "./uwierzytelnianie";
 export * from "./widoki";
 export * from "./relations";

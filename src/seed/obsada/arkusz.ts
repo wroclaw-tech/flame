@@ -3,11 +3,20 @@ import type { RodzajSemestru, RodzajZajec } from "../data/typy";
 
 type Komorka = string | number | boolean | null;
 
+export type InneGodzinyArkusza = {
+  semestr: RodzajSemestru;
+  rodzaj: "pracaDyplomowa" | "opiekaNadDoktorantami" | "inne";
+  opis: string;
+  liczbaGodzin: number;
+};
+
 export type OsobaArkusza = {
   kolumna: number;
   naglowek: string;
   tytul?: string;
   pensum?: number;
+  katedra?: string;
+  inneGodziny: InneGodzinyArkusza[];
   sekcja: "dydaktyk" | "doktorant" | "inny" | "umowa";
 };
 
@@ -30,7 +39,7 @@ export type KursArkusza = {
 };
 
 const PIERWSZA_OSOBA = 10;
-const PIERWSZY_KURS = 12;
+const WIERSZ_PRAC_DYPLOMOWYCH = 10;
 const SEKCJE: Record<string, OsobaArkusza["sekcja"]> = {
   DYDAKTYCY: "dydaktyk",
   DOKTORANCI: "doktorant",
@@ -49,8 +58,13 @@ const normalizujTytul = (tytul: string) =>
     .replace(/inż$/, "inż.")
     .replace(/hab\.?\s*inż/, "hab. inż") || undefined;
 
+const rodzajInnychGodzin = (opis: string): InneGodzinyArkusza["rodzaj"] => {
+  if (/prac[ae] dyplomow/i.test(opis)) return "pracaDyplomowa";
+  return /opieka nad doktorant/i.test(opis) ? "opiekaNadDoktorantami" : "inne";
+};
+
 function wczytajOsoby(wiersze: Komorka[][]): OsobaArkusza[] {
-  const [naglowki = [], tytuly = [], , pensa = []] = wiersze;
+  const [naglowki = [], tytuly = [], katedry = [], pensa = []] = wiersze;
   const osoby: OsobaArkusza[] = [];
   let sekcja: OsobaArkusza["sekcja"] = "dydaktyk";
   for (let kolumna = PIERWSZA_OSOBA; kolumna < naglowki.length; kolumna++) {
@@ -65,6 +79,8 @@ function wczytajOsoby(wiersze: Komorka[][]): OsobaArkusza[] {
       naglowek,
       tytul: normalizujTytul(tekst(tytuly[kolumna])),
       pensum: liczba(pensa[kolumna]),
+      katedra: tekst(katedry[kolumna]).match(/^k\s*(\d+)/i)?.[1]?.replace(/^/, "K"),
+      inneGodziny: [],
       sekcja,
     });
   }
@@ -79,7 +95,8 @@ export function wczytajArkusz(zawartosc: ArrayBuffer): { osoby: OsobaArkusza[]; 
 
   const kursy: KursArkusza[] = [];
   let kurs: KursArkusza | undefined;
-  for (const wiersz of wiersze.slice(PIERWSZY_KURS)) {
+  let biezacySemestr: RodzajSemestru = "zimowy";
+  for (const wiersz of wiersze.slice(WIERSZ_PRAC_DYPLOMOWYCH)) {
     const [a, b, c, d, forma] = wiersz.slice(0, 5).map(tekst);
     if (forma && /^[WCLPS]$/.test(forma)) {
       if (!kurs) continue;
@@ -110,8 +127,20 @@ export function wczytajArkusz(zawartosc: ArrayBuffer): { osoby: OsobaArkusza[]; 
         formy: [],
       };
       kursy.push(kurs);
+      biezacySemestr = semestr;
     } else if (a) {
       kurs = undefined;
+      for (const osoba of osoby) {
+        const h = liczba(wiersz[osoba.kolumna]);
+        if (h && h > 0) {
+          osoba.inneGodziny.push({
+            semestr: biezacySemestr,
+            rodzaj: rodzajInnychGodzin(a),
+            opis: a.split(" - ")[0]!.trim(),
+            liczbaGodzin: Math.round(h),
+          });
+        }
+      }
     }
   }
   return { osoby, kursy };

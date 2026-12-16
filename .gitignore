@@ -4,3 +4,6 @@ dane/*
 !dane/README.md
 *.xlsx
 *.xlsm
+.next
+next-env.d.ts
+*.tsbuildinfo

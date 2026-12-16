@@ -104,6 +104,8 @@ export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
   pensumBazowe: integer().notNull(),
   pensumPoZnizkach: integer().notNull(),
   godzinyPowierzone: integer().notNull(),
+  godzinyInne: integer().notNull(),
+  godzinyRazem: integer().notNull(),
   brakujaceGodziny: integer().notNull(),
   godzinyPonadwymiarowe: integer().notNull(),
   limitGodzin: integer().notNull(),
@@ -116,15 +118,17 @@ export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
     b.pensum_bazowe,
     pz.pensum_po_znizkach,
     gp.godziny_powierzone,
-    greatest(pz.pensum_po_znizkach - gp.godziny_powierzone, 0) as brakujace_godziny,
-    greatest(gp.godziny_powierzone - pz.pensum_po_znizkach, 0) as godziny_ponadwymiarowe,
+    gi.godziny_inne,
+    gr.godziny_razem,
+    greatest(pz.pensum_po_znizkach - gr.godziny_razem, 0) as brakujace_godziny,
+    greatest(gr.godziny_razem - pz.pensum_po_znizkach, 0) as godziny_ponadwymiarowe,
     floor(b.pensum_bazowe * (
       case when r.zgoda_prorektora
         then coalesce(n.limit_ze_zgoda_prorektora, n.limit_maksymalny)
         else n.limit_maksymalny
       end
     ) / 100.0)::integer as limit_godzin,
-    gp.godziny_powierzone * 100 > b.pensum_bazowe * g.prog_zgody_pisemnej as wymaga_zgody_pisemnej
+    gr.godziny_razem * 100 > b.pensum_bazowe * g.prog_zgody_pisemnej as wymaga_zgody_pisemnej
   from roczne_rozliczenie_pensum r
   join norma_pensum n on n.id = r.norma_pensum_id
   join grupa_pracownicza g on g.id = n.grupa_pracownicza_id
@@ -156,6 +160,12 @@ export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
     where pw.prowadzacy_id = r.nauczyciel_akademicki_id
       and s.rok_akademicki_id = r.rok_akademicki_id
   ) gp
+  cross join lateral (
+    select coalesce(sum(ig.liczba_godzin), 0)::integer as godziny_inne
+    from inne_godziny ig
+    where ig.roczne_rozliczenie_pensum_id = r.id
+  ) gi
+  cross join lateral (select gp.godziny_powierzone + gi.godziny_inne as godziny_razem) gr
 `);
 
 export const vWersjaPropozycji = pgView("v_wersja_propozycji", {

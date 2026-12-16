@@ -3,6 +3,7 @@ import {
   check,
   date,
   foreignKey,
+  index,
   integer,
   numeric,
   pgTable,
@@ -39,6 +40,7 @@ export const wersjaPropozycji = pgTable(
     terminOdpowiedzi: date().notNull(),
     status: statusPropozycji().notNull().default("wyslana"),
     dataAkceptacji: date(),
+    dataPrzypomnienia: timestamp({ withTimezone: true }),
     dodatkowaInformacja: text(),
     token: uuid().notNull().unique().defaultRandom(),
   },
@@ -61,7 +63,11 @@ export const pozycjaPropozycji = pgTable(
     forma: rodzajZajec().notNull(),
     liczbaGodzin: integer().notNull(),
   },
-  (t) => [check("pozycja_propozycji_liczba_godzin_check", sql`${t.liczbaGodzin} > 0`)],
+  (t) => [
+    index().on(t.wersjaPropozycjiId),
+    index().on(t.powierzenieZajecId),
+    check("pozycja_propozycji_liczba_godzin_check", sql`${t.liczbaGodzin} > 0`),
+  ],
 );
 
 export const odpowiedzProwadzacego = pgTable(
@@ -81,6 +87,7 @@ export const odpowiedzProwadzacego = pgTable(
       columns: [t.wersjaPropozycjiId],
       foreignColumns: [wersjaPropozycji.id],
     }),
+    index().on(t.wersjaPropozycjiId),
   ],
 );
 
@@ -100,6 +107,7 @@ export const uwagaDoPozycji = pgTable(
       columns: [t.odpowiedzProwadzacegoId],
       foreignColumns: [odpowiedzProwadzacego.id],
     }).onDelete("cascade"),
+    index().on(t.odpowiedzProwadzacegoId),
   ],
 );
 

@@ -1,5 +1,6 @@
 import type { Dane } from "../dane";
 import { rok } from "../data/kalendarz";
+import { tokeny } from "../data/propozycje";
 import type { Preferencja } from "../data/prowadzacy";
 import { wydzialy } from "../data/wydzialy";
 import { wczytajArkusz } from "./arkusz";
@@ -68,6 +69,11 @@ export async function wczytajObsade(): Promise<Dane> {
     preferencje,
     propozycje,
     konta: [
+      {
+        login: "prowadzacy",
+        role: ["prowadzacy"],
+        prowadzacy: propozycje.find((p) => p.wersje.some((w) => w.token === tokeny.otwarta))!.prowadzacy,
+      },
       { login: "admin", role: ["administrator"] },
       { login: "dzial.ksztalcenia", role: ["pracownikDzialuKsztalcenia"] },
       { login: "prodziekan.w4n", role: ["osobaDokonujacaPowierzen"], wydzial: "W4N" },

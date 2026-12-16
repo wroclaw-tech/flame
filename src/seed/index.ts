@@ -13,9 +13,11 @@ import { daneDemo } from "./data";
 import { wczytajObsade } from "./obsada";
 import { wypiszScenariusze } from "./scenariusze";
 
+const LOGOWANIE = new Set<unknown>([schema.user, schema.session, schema.account, schema.verification]);
+
 async function wyczysc(tx: Tx) {
-  const tabele = Object.values(schema)
-    .filter((obiekt) => is(obiekt, PgTable))
+  const tabele = Object.values<unknown>(schema)
+    .filter((obiekt): obiekt is PgTable => is(obiekt, PgTable) && !LOGOWANIE.has(obiekt))
     .map((tabela) => `"${getTableName(tabela)}"`);
   await tx.execute(sql.raw(`truncate table ${tabele.join(", ")} restart identity cascade`));
 }

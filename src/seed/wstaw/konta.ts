@@ -8,6 +8,7 @@ export async function wstawKonta(tx: Tx, { konta }: Dane, { prowadzacyId, wydzia
   await tx.insert(schema.kontoUzytkownika).values(
     konta.map((k) => ({
       login: k.login,
+      adresEmail: `${k.login}@flame.test`,
       role: k.role,
       aktywne: k.aktywne ?? true,
       prowadzacyId: k.prowadzacy ? prowadzacyId.get(k.prowadzacy) : null,
