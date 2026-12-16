@@ -1,5 +1,6 @@
 import * as schema from "../../db/schema";
-import { instancjePlanu, kluczPlanu, planyPowierzen } from "../data/powierzenia";
+import type { Dane } from "../dane";
+import { kluczPlanu } from "../data/powierzenia";
 import { czas, indeks, type Indeks, type Tx } from "./wspolne";
 
 type Klucze = {
@@ -12,7 +13,11 @@ type Klucze = {
 export const kluczPowierzenia = (plan: string, kurs: string, forma: string, prowadzacy: string) =>
   `${plan} ${kurs} ${forma} ${prowadzacy}`;
 
-export async function wstawPowierzenia(tx: Tx, { planStudiowId, semestrId, formaZajecId, prowadzacyId }: Klucze) {
+export async function wstawPowierzenia(
+  tx: Tx,
+  { instancjePlanu, planyPowierzen }: Dane,
+  { planStudiowId, semestrId, formaZajecId, prowadzacyId }: Klucze,
+) {
   const instancjaId = indeks<number>("instancja planu");
   for (const i of instancjePlanu) {
     const [wiersz] = await tx

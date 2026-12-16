@@ -1,2 +1,6 @@
 node_modules
 .env
+dane/*
+!dane/README.md
+*.xlsx
+*.xlsm

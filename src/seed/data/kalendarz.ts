@@ -6,7 +6,7 @@ export type RokAkademicki = {
   semestry: { rodzaj: RodzajSemestru; terminPrzekazaniaPowierzen: string }[];
 };
 
-const rok = (poczatek: number): RokAkademicki => ({
+export const rok = (poczatek: number): RokAkademicki => ({
   oznaczenie: `${poczatek}/${String(poczatek + 1).slice(2)}`,
   dataRozpoczecia: `${poczatek}-10-01`,
   semestry: [
