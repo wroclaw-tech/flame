@@ -36,16 +36,16 @@ export type PlanPowierzen = {
 
 export const kluczPlanu = (instancja: string, semestr: string) => `${instancja} ${semestr}`;
 
-const kowalska = "anna.kowalska@pwr.edu.pl";
-const nowak = "piotr.nowak@pwr.edu.pl";
-const lewandowski = "adam.lewandowski@pwr.edu.pl";
-const wisniewski = "tomasz.wisniewski@pwr.edu.pl";
-const zajac = "ewa.zajac@pwr.edu.pl";
-const dabrowski = "marek.dabrowski@pwr.edu.pl";
-const wojcik = "katarzyna.wojcik@pwr.edu.pl";
-const kaczmarek = "pawel.kaczmarek@pwr.edu.pl";
-const zielinska = "magdalena.zielinska@pwr.edu.pl";
-const szymanski = "robert.szymanski@pwr.edu.pl";
+const kowalska = "anna.kowalska@flame.test";
+const nowak = "piotr.nowak@flame.test";
+const lewandowski = "adam.lewandowski@flame.test";
+const wisniewski = "tomasz.wisniewski@flame.test";
+const zajac = "ewa.zajac@flame.test";
+const dabrowski = "marek.dabrowski@flame.test";
+const wojcik = "katarzyna.wojcik@flame.test";
+const kaczmarek = "pawel.kaczmarek@flame.test";
+const zielinska = "magdalena.zielinska@flame.test";
+const szymanski = "robert.szymanski@flame.test";
 const kaminski = "michal.kaminski@softwarehouse.pl";
 
 export const instancjePlanu: InstancjaPlanu[] = [

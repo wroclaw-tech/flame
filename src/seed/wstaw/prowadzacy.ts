@@ -39,6 +39,7 @@ export async function wstawProwadzacych(
         imie: o.imie,
         nazwisko: o.nazwisko,
         adresEmail: o.adresEmail,
+        katedra: o.katedra,
       })
       .returning();
     prowadzacyId.set(o.adresEmail, wiersz!.id);
@@ -62,6 +63,11 @@ export async function wstawProwadzacych(
           zgodaProrektora: r.zgodaProrektora ?? false,
         })
         .returning();
+      if (r.inneGodziny?.length) {
+        await tx
+          .insert(schema.inneGodziny)
+          .values(r.inneGodziny.map((g) => ({ ...g, roczneRozliczeniePensumId: rozliczenie!.id })));
+      }
       if (r.znizki?.length) {
         await tx
           .insert(schema.znizkaPensum)

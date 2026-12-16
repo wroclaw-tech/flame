@@ -8,13 +8,13 @@ export const konta: Konto[] = [
   {
     login: "adam.lewandowski",
     role: ["osobaDokonujacaPowierzen", "prowadzacy"],
-    prowadzacy: "adam.lewandowski@pwr.edu.pl",
+    prowadzacy: "adam.lewandowski@flame.test",
     wydzial: "W4N",
   },
-  { login: "anna.kowalska", role: ["prowadzacy"], prowadzacy: "anna.kowalska@pwr.edu.pl" },
-  { login: "piotr.nowak", role: ["prowadzacy"], prowadzacy: "piotr.nowak@pwr.edu.pl" },
-  { login: "ewa.zajac", role: ["prowadzacy"], prowadzacy: "ewa.zajac@pwr.edu.pl" },
-  { login: "marek.dabrowski", role: ["prowadzacy"], prowadzacy: "marek.dabrowski@pwr.edu.pl" },
+  { login: "anna.kowalska", role: ["prowadzacy"], prowadzacy: "anna.kowalska@flame.test" },
+  { login: "piotr.nowak", role: ["prowadzacy"], prowadzacy: "piotr.nowak@flame.test" },
+  { login: "ewa.zajac", role: ["prowadzacy"], prowadzacy: "ewa.zajac@flame.test" },
+  { login: "marek.dabrowski", role: ["prowadzacy"], prowadzacy: "marek.dabrowski@flame.test" },
   { login: "barbara.wozniak", role: ["osobaDokonujacaPowierzen"], wydzial: "W8N" },
   { login: "jan.mazur", role: ["osobaDokonujacaPowierzen"], aktywne: false, wydzial: "W4N" },
 ];

@@ -2,6 +2,7 @@ import {
   boolean,
   check,
   foreignKey,
+  index,
   integer,
   numeric,
   pgTable,
@@ -11,7 +12,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { podstawaZnizki, rodzajZajec, rola, stanowisko } from "./enums";
+import { podstawaZnizki, rodzajInnychGodzin, rodzajSemestru, rodzajZajec, rola, stanowisko } from "./enums";
 import { kurs } from "./program";
 import { rokAkademicki, semestr } from "./organizacja";
 import { wydzial } from "./wydzial";
@@ -25,6 +26,7 @@ export const prowadzacy = pgTable("prowadzacy", {
   imie: text().notNull(),
   nazwisko: text().notNull(),
   adresEmail: text().notNull().unique(),
+  katedra: text(),
 });
 
 export const nauczycielAkademicki = pgTable("nauczyciel_akademicki", {
@@ -121,7 +123,29 @@ export const znizkaPensum = pgTable(
       columns: [t.roczneRozliczeniePensumId],
       foreignColumns: [roczneRozliczeniePensum.id],
     }).onDelete("cascade"),
+    index().on(t.roczneRozliczeniePensumId),
     check("znizka_pensum_liczba_godzin_check", sql`${t.liczbaGodzin} > 0`),
+  ],
+);
+
+export const inneGodziny = pgTable(
+  "inne_godziny",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    roczneRozliczeniePensumId: integer().notNull(),
+    semestr: rodzajSemestru().notNull(),
+    rodzaj: rodzajInnychGodzin().notNull(),
+    opis: text(),
+    liczbaGodzin: integer().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "inne_godziny_rozliczenie_fk",
+      columns: [t.roczneRozliczeniePensumId],
+      foreignColumns: [roczneRozliczeniePensum.id],
+    }).onDelete("cascade"),
+    index().on(t.roczneRozliczeniePensumId),
+    check("inne_godziny_liczba_godzin_check", sql`${t.liczbaGodzin} > 0`),
   ],
 );
 
@@ -149,7 +173,7 @@ export const kompetencja = pgTable(
       .notNull()
       .references(() => kurs.id),
   },
-  (t) => [primaryKey({ columns: [t.prowadzacyId, t.kursId] })],
+  (t) => [primaryKey({ columns: [t.prowadzacyId, t.kursId] }), index().on(t.kursId)],
 );
 
 export const kontoUzytkownika = pgTable(
@@ -157,6 +181,7 @@ export const kontoUzytkownika = pgTable(
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     login: text().notNull().unique(),
+    adresEmail: text().unique(),
     role: rola().array().notNull(),
     aktywne: boolean().notNull().default(true),
     prowadzacyId: integer()

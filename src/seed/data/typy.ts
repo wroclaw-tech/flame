@@ -2,6 +2,7 @@ import type {
   formaStudiow,
   kanalOdpowiedzi,
   podstawaZnizki,
+  rodzajInnychGodzin,
   rodzajOdpowiedzi,
   rodzajSemestru,
   rodzajZajec,
@@ -22,6 +23,7 @@ export type StopienStudiow = Wartosc<typeof stopienStudiow>;
 export type FormaStudiow = Wartosc<typeof formaStudiow>;
 export type Stanowisko = Wartosc<typeof stanowisko>;
 export type PodstawaZnizki = Wartosc<typeof podstawaZnizki>;
+export type RodzajInnychGodzin = Wartosc<typeof rodzajInnychGodzin>;
 export type StatusZgloszenia = Wartosc<typeof statusZgloszenia>;
 export type Rola = Wartosc<typeof rola>;
 export type StatusPropozycji = Wartosc<typeof statusPropozycji>;

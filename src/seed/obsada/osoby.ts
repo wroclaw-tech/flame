@@ -100,10 +100,11 @@ export function zbudujOsoby(osoby: OsobaArkusza[], rok: string, wydzial: string,
     const adresEmail = zajete.has(login) ? `${login}.${osoba.kolumna}@flame.test` : `${login}@flame.test`;
     zajete.add(login);
     adresy.set(osoba.kolumna, adresEmail);
-    const dane = { wydzial, tytul: osoba.tytul, imie, nazwisko, adresEmail, kompetencje: [] as string[] };
+    const dane = { wydzial, tytul: osoba.tytul, imie, nazwisko, adresEmail, katedra: osoba.katedra, kompetencje: [] as string[] };
     if (osoba.sekcja === "dydaktyk") {
       const numerPracownika = `T${String(osoba.kolumna).padStart(5, "0")}`;
-      nauczyciele.push({ ...dane, numerPracownika, rozliczenia: [ustalRozliczenie(osoba, rok)] });
+      const rozliczenie = { ...ustalRozliczenie(osoba, rok), inneGodziny: osoba.inneGodziny };
+      nauczyciele.push({ ...dane, numerPracownika, rozliczenia: [rozliczenie] });
     } else {
       eksperci.push(dane);
     }

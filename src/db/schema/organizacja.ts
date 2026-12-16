@@ -1,4 +1,4 @@
-import { check, date, foreignKey, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { check, date, foreignKey, index, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { rodzajSemestru, statusZgloszenia } from "./enums";
 import { formaZajec, planStudiow } from "./program";
@@ -48,7 +48,7 @@ export const planPowierzen = pgTable(
     dataPrzekazania: date(),
     przyczynaOpoznienia: text(),
   },
-  (t) => [unique().on(t.instancjaPlanuId, t.semestrId)],
+  (t) => [unique().on(t.instancjaPlanuId, t.semestrId), index().on(t.semestrId)],
 );
 
 export const zapotrzebowanie = pgTable(
@@ -63,6 +63,7 @@ export const zapotrzebowanie = pgTable(
       .references(() => formaZajec.id),
     liczbaStudentow: integer().notNull(),
     rzeczywistaLiczbaGrup: integer(),
+    notatka: text(),
   },
   (t) => [
     unique().on(t.planPowierzenId, t.formaZajecId),
@@ -82,9 +83,14 @@ export const powierzenieZajec = pgTable(
       .notNull()
       .references(() => prowadzacy.id),
     liczbaGodzin: integer().notNull(),
+    notatka: text(),
     dataModyfikacji: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [check("powierzenie_zajec_liczba_godzin_check", sql`${t.liczbaGodzin} > 0`)],
+  (t) => [
+    index().on(t.zapotrzebowanieId),
+    index().on(t.prowadzacyId),
+    check("powierzenie_zajec_liczba_godzin_check", sql`${t.liczbaGodzin} > 0`),
+  ],
 );
 
 export const zgloszenieDorobieniaGrupy = pgTable(
@@ -96,6 +102,7 @@ export const zgloszenieDorobieniaGrupy = pgTable(
     liczbaGrup: integer().notNull(),
     uzasadnienie: text().notNull(),
     status: statusZgloszenia().notNull().default("oczekujace"),
+    odpowiedz: text(),
   },
   (t) => [
     foreignKey({
@@ -103,6 +110,7 @@ export const zgloszenieDorobieniaGrupy = pgTable(
       columns: [t.zapotrzebowanieId],
       foreignColumns: [zapotrzebowanie.id],
     }).onDelete("cascade"),
+    index().on(t.zapotrzebowanieId),
     check("zgloszenie_dorobienia_grupy_liczba_grup_check", sql`${t.liczbaGrup} > 0`),
   ],
 );

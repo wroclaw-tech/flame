@@ -1,5 +1,5 @@
 import type { GrupaPracownicza } from "./normy";
-import type { PodstawaZnizki, RodzajZajec, Stanowisko } from "./typy";
+import type { PodstawaZnizki, RodzajInnychGodzin, RodzajSemestru, RodzajZajec, Stanowisko } from "./typy";
 
 type Osoba = {
   wydzial: string;
@@ -7,6 +7,7 @@ type Osoba = {
   imie: string;
   nazwisko: string;
   adresEmail: string;
+  katedra?: string;
   kompetencje: string[];
 };
 
@@ -17,6 +18,7 @@ export type RoczneRozliczenie = {
   wymiarEtatu: string;
   zgodaProrektora?: boolean;
   znizki?: { podstawa: PodstawaZnizki; opis?: string; liczbaGodzin: number }[];
+  inneGodziny?: { semestr: RodzajSemestru; rodzaj: RodzajInnychGodzin; opis?: string; liczbaGodzin: number }[];
 };
 
 export type NauczycielAkademicki = Osoba & { numerPracownika: string; rozliczenia: RoczneRozliczenie[] };
@@ -37,7 +39,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "dr inż.",
     imie: "Anna",
     nazwisko: "Kowalska",
-    adresEmail: "anna.kowalska@pwr.edu.pl",
+    adresEmail: "anna.kowalska@flame.test",
     numerPracownika: "104215",
     kompetencje: ["INZ003101", "INZ003103", "INZ003201", "INZ004101"],
     rozliczenia: [
@@ -49,7 +51,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "dr hab. inż.",
     imie: "Piotr",
     nazwisko: "Nowak",
-    adresEmail: "piotr.nowak@pwr.edu.pl",
+    adresEmail: "piotr.nowak@flame.test",
     numerPracownika: "098734",
     kompetencje: ["INZ001102", "INZ003101", "INZ003103", "INZ004102", "INZ004103", "INZ005101"],
     rozliczenia: [
@@ -61,7 +63,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "dr inż.",
     imie: "Adam",
     nazwisko: "Lewandowski",
-    adresEmail: "adam.lewandowski@pwr.edu.pl",
+    adresEmail: "adam.lewandowski@flame.test",
     numerPracownika: "101562",
     kompetencje: ["INZ003102", "INZ004102", "INZ004103", "INZ005102"],
     rozliczenia: [
@@ -79,7 +81,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "mgr inż.",
     imie: "Tomasz",
     nazwisko: "Wiśniewski",
-    adresEmail: "tomasz.wisniewski@pwr.edu.pl",
+    adresEmail: "tomasz.wisniewski@flame.test",
     numerPracownika: "112087",
     kompetencje: ["INZ001101", "INZ002101", "INZ003101", "INZ003102", "INZ003201", "INZ004102", "INZ005101"],
     rozliczenia: [
@@ -91,7 +93,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "dr inż.",
     imie: "Ewa",
     nazwisko: "Zając",
-    adresEmail: "ewa.zajac@pwr.edu.pl",
+    adresEmail: "ewa.zajac@flame.test",
     numerPracownika: "100948",
     kompetencje: [
       "INZ001101",
@@ -112,7 +114,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "prof. dr hab. inż.",
     imie: "Marek",
     nazwisko: "Dąbrowski",
-    adresEmail: "marek.dabrowski@pwr.edu.pl",
+    adresEmail: "marek.dabrowski@flame.test",
     numerPracownika: "087301",
     kompetencje: ["INZ001101", "INZ005101", "INZ021101"],
     rozliczenia: [
@@ -133,7 +135,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "dr inż.",
     imie: "Katarzyna",
     nazwisko: "Wójcik",
-    adresEmail: "katarzyna.wojcik@pwr.edu.pl",
+    adresEmail: "katarzyna.wojcik@flame.test",
     numerPracownika: "115320",
     kompetencje: ["INZ002101", "INZ002102", "INZ004103"],
     rozliczenia: [
@@ -145,7 +147,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "dr inż.",
     imie: "Paweł",
     nazwisko: "Kaczmarek",
-    adresEmail: "pawel.kaczmarek@pwr.edu.pl",
+    adresEmail: "pawel.kaczmarek@flame.test",
     numerPracownika: "116044",
     kompetencje: ["INZ002101", "INZ002102", "INZ004103"],
     rozliczenia: [
@@ -163,7 +165,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "dr",
     imie: "Magdalena",
     nazwisko: "Zielińska",
-    adresEmail: "magdalena.zielinska@pwr.edu.pl",
+    adresEmail: "magdalena.zielinska@flame.test",
     numerPracownika: "103871",
     kompetencje: ["ZAR002101", "ZAR002102"],
     rozliczenia: [
@@ -175,7 +177,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     tytul: "mgr inż.",
     imie: "Robert",
     nazwisko: "Szymański",
-    adresEmail: "robert.szymanski@pwr.edu.pl",
+    adresEmail: "robert.szymanski@flame.test",
     numerPracownika: "114209",
     kompetencje: ["ZAR002102"],
     rozliczenia: [
@@ -198,27 +200,27 @@ export const eksperci: EkspertZewnetrzny[] = [
 
 export const preferencje: Preferencja[] = [
   {
-    prowadzacy: "anna.kowalska@pwr.edu.pl",
+    prowadzacy: "anna.kowalska@flame.test",
     semestr: "2026/27-Z",
     kurs: "INZ003101",
     preferowanaForma: "L",
     dataZgloszenia: "2026-06-10T10:15:00+02:00",
   },
   {
-    prowadzacy: "tomasz.wisniewski@pwr.edu.pl",
+    prowadzacy: "tomasz.wisniewski@flame.test",
     semestr: "2026/27-Z",
     kurs: "INZ003102",
     preferowanaForma: "L",
     dataZgloszenia: "2026-06-12T08:40:00+02:00",
   },
   {
-    prowadzacy: "piotr.nowak@pwr.edu.pl",
+    prowadzacy: "piotr.nowak@flame.test",
     semestr: "2026/27-L",
     opisDostepnosci: "Zajęcia tylko we wtorki i czwartki – w pozostałe dni prowadzę projekt badawczy.",
     dataZgloszenia: "2026-11-14T12:05:00+01:00",
   },
   {
-    prowadzacy: "ewa.zajac@pwr.edu.pl",
+    prowadzacy: "ewa.zajac@flame.test",
     semestr: "2026/27-L",
     kurs: "INZ004101",
     preferowanaForma: "P",

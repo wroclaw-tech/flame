@@ -1,8 +1,8 @@
 # FLAME
 
-Faculty Load Allocation Management Engine — baza danych systemu wspierającego przydział zajęć dydaktycznych prowadzącym na wydziale (plany powierzeń, rozliczenie pensum, propozycje przydziału i konsultacje z prowadzącymi).
+Faculty Load Allocation Management Engine — aplikacja do przydziału zajęć dydaktycznych prowadzącym na wydziale. Zastępuje arkusz obsady w Excelu: plany powierzeń, rozliczenie pensum, propozycje przydziału i konsultacje z prowadzącymi.
 
-Projekt realizuje model informacyjny z etapu II jako schemat PostgreSQL zdefiniowany w Drizzle ORM. Atrybuty wyliczane (np. liczba grup, pensum, status planu) są udostępniane przez widoki `v_*`.
+Next.js 16 (App Router, Cache Components), React 19, shadcn/ui na Base UI, Better Auth z logowaniem przez USOS, PostgreSQL i Drizzle ORM. Schemat bazy realizuje model informacyjny z etapu II. Atrybuty wyliczane (np. liczba grup, pensum) są udostępniane przez widoki `v_*`.
 
 ## Wymagania
 
@@ -17,16 +17,39 @@ cp .env.example .env
 bun run db:up
 bun run db:migrate
 bun run db:seed
+bun run dev
 ```
+
+Aplikacja działa pod adresem <http://localhost:3000>. W `.env` uzupełnij `BETTER_AUTH_SECRET` (np. `openssl rand -base64 32`). Z `LOGOWANIE_TESTOWE=1` na stronie logowania można wybrać konto z seeda bez hasła; działa to tylko na localhost.
 
 `db:seed` wymaga lokalnej kopii arkusza obsady (zob. [Dane z arkusza obsady](#dane-z-arkusza-obsady)). Bez arkusza można użyć danych fikcyjnych: `bun run db:seed:demo`.
 
 Baza nasłuchuje na `localhost:5438` (użytkownik, hasło i baza: `flame`).
 
+## Logowanie przez USOS
+
+1. Zarejestruj aplikację na <https://apps.usos.pwr.edu.pl/developers/> i wpisz klucze do `USOS_CONSUMER_KEY` i `USOS_CONSUMER_SECRET`.
+2. Wpisz swój adres z USOS do `FLAME_ADMINI`. Po pierwszym logowaniu dostaniesz rolę administratora i nadasz role innym w widoku „Konta użytkowników”.
+
+USOS przekierowuje na `{BETTER_AUTH_URL}/api/auth/usos/callback`. Konto jest rozpoznawane po adresie e-mail. Prowadzący z ewidencji dostaje dostęp automatycznie, osoba spoza niej widzi informację o braku dostępu.
+
+## Poczta i zadania terminowe
+
+Bez `SMTP_URL` wiadomości są tylko zapisywane w widoku „Wiadomości”. Na adresy `.test` z seeda nic nie jest wysyłane.
+
+Przypomnienia i milcząca zgoda (RB8) są wykonywane co godzinę przez działającą aplikację. Zewnętrzny cron może wywołać `POST /api/zadania` z nagłówkiem `Authorization: Bearer $ZADANIA_SEKRET`.
+
+## Praca bez sieci
+
+Odwiedzone widoki działają bez połączenia, a zmiana zapisana bez sieci wysyła się po jej powrocie, o ile karta pozostaje otwarta. Service worker zapisuje na dysku tylko pliki statyczne, nigdy strony z danymi osobowymi. Działa w wersji produkcyjnej (`bun run build && bun run start`).
+
 ## Skrypty
 
 | Skrypt | Opis |
 | --- | --- |
+| `dev` | aplikacja w trybie deweloperskim |
+| `build` / `start` | wersja produkcyjna |
+| `test` / `lint` | testy jednostkowe / ESLint |
 | `db:up` / `db:down` | uruchomienie / zatrzymanie kontenera PostgreSQL |
 | `db:generate` | wygenerowanie migracji ze schematu |
 | `db:migrate` | zastosowanie migracji |
@@ -81,8 +104,16 @@ Limit za zgodą prorektora (300%) jest wartością przykładową: RB6 nie podaje
 
 ## Struktura
 
+- `src/app/` — strony i punkty końcowe API
+- `src/components/` — `ui/` z shadcn CLI, `app/` i `obsada/` własne
+- `src/server/` — odczyt danych, reguły biznesowe i akcje (`akcje/`)
+- `src/lib/` — logika bez dostępu do bazy: pensum, przydział automatyczny, analiza odpowiedzi
 - `src/db/schema/` — tabele, typy wyliczeniowe, widoki i relacje
 - `src/db/client.ts` — klient bazy danych
 - `src/seed/` — skrypt wczytujący dane (`data/` — dane fikcyjne, `obsada/` — odczyt arkusza i program z sylabusa, `wstaw/` — zapis do bazy)
 - `dane/` — lokalny arkusz obsady, ignorowany przez Git
 - `drizzle/` — wygenerowane migracje SQL
+
+Model z etapu II rozszerzono o dane, które były w arkuszu albo są potrzebne aplikacji: inne godziny (prace dyplomowe, doktoranci), katedry, notatki, odpowiedź na zgłoszenie grupy, skrzynkę nadawczą, historię zmian i tabele Better Auth.
+
+Analiza odpowiedzi prowadzących opiera się na lokalnych regułach, treść nie jest wysyłana do zewnętrznych usług.

@@ -6,7 +6,7 @@ const kandydaci = sql`
   select
     concat_ws(' ', p.tytul, p.imie, p.nazwisko) as prowadzacy,
     k.kod, f.rodzaj, z.godziny_nieobsadzone as wolne, vs.oznaczenie as semestr,
-    r.godziny_powierzone + z.godziny_nieobsadzone as po, r.limit_godzin,
+    r.godziny_razem + z.godziny_nieobsadzone as po, r.limit_godzin,
     r.pensum_bazowe * g.prog_zgody_pisemnej / 100 as prog
   from v_zapotrzebowanie z
   join v_plan_powierzen pp on pp.id = z.plan_powierzen_id and pp.status = 'wPrzygotowaniu'

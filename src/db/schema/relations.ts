@@ -13,6 +13,7 @@ import {
 import {
   ekspertZewnetrzny,
   grupaPracownicza,
+  inneGodziny,
   kompetencja,
   kontoUzytkownika,
   nauczycielAkademicki,
@@ -165,6 +166,14 @@ export const roczneRozliczeniePensumRelations = relations(roczneRozliczeniePensu
     references: [normaPensum.id],
   }),
   znizki: many(znizkaPensum),
+  inneGodziny: many(inneGodziny),
+}));
+
+export const inneGodzinyRelations = relations(inneGodziny, ({ one }) => ({
+  roczneRozliczeniePensum: one(roczneRozliczeniePensum, {
+    fields: [inneGodziny.roczneRozliczeniePensumId],
+    references: [roczneRozliczeniePensum.id],
+  }),
 }));
 
 export const znizkaPensumRelations = relations(znizkaPensum, ({ one }) => ({
