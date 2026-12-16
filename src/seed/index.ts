@@ -25,7 +25,7 @@ try {
     const { prowadzacyId } = await wstawProwadzacych(tx, { ...program, ...kalendarz });
     const { powierzenieId } = await wstawPowierzenia(tx, { ...program, ...kalendarz, prowadzacyId });
     await wstawPropozycje(tx, { ...program, ...kalendarz, prowadzacyId, powierzenieId });
-    await wstawKonta(tx, { prowadzacyId });
+    await wstawKonta(tx, { ...program, prowadzacyId });
   });
   console.log("Dane przykładowe zostały wczytane.");
 } finally {

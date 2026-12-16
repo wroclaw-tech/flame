@@ -35,17 +35,27 @@ Baza nasłuchuje na `localhost:5438` (użytkownik, hasło i baza: `flame`).
 
 ## Dane przykładowe
 
-Seed (`src/seed/`) opisuje rok akademicki 2026/27 na Wydziale Informatyki i Telekomunikacji (W4N) i obejmuje:
+Seed (`src/seed/`) opisuje rok akademicki 2026/27 na Wydziale Informatyki i Telekomunikacji (W4N) oraz jeden plan Wydziału Zarządzania (W8N).
 
-- normy pensum dla grup pracowniczych i stanowisk (RB4–RB6),
-- trzy zatwierdzone plany powierzeń semestru zimowego (UC17), w tym powierzenie dodane po zatwierdzeniu w wyniku zrealizowanego zgłoszenia dorobienia grupy,
-- plan powierzeń studiów II stopnia w przygotowaniu z przyczyną opóźnienia i nieobsadzonymi godzinami (UC06, UC09),
-- plan semestru letniego w przygotowaniu z częściowo obsadzonymi formami zajęć (UC06, UC09),
-- nauczycieli z pełnym pensum, z brakującymi godzinami, ze zniżkami pensum oraz z obciążeniem powyżej 125% pensum wymagającym pisemnej zgody (RB5–RB7),
-- eksperta zewnętrznego bez rozliczenia pensum,
-- propozycje przydziału we wszystkich statusach, w tym akceptację milczącą (RB8), uwagi do pozycji z analizą AI (UC12) oraz rozwiązanie uwag zmianą powierzeń i odrzuceniem, prowadzące do kolejnej wersji (UC15),
-- oczekujące zgłoszenie dorobienia grupy,
-- konta użytkowników dla każdej roli.
+Konta: `adam.lewandowski` (osoba dokonująca powierzeń, W4N), `barbara.wozniak` (osoba dokonująca powierzeń, W8N), `joanna.krawczyk` (dział kształcenia), `admin`.
+
+| PU | Sytuacja | Dane |
+| --- | --- | --- |
+| UC06 | zapis bez ostrzeżeń o limicie | Ewa Zając, INZ004101 P, 30 h |
+| UC06 | ostrzeżenia K4 i K5 | Piotr Nowak, INZ004103 L, 30 h |
+| UC06 | blokada K3 | Katarzyna Wójcik, INZ004103 L, 30 h (limit 264 h) |
+| UC06 | podwyższony limit za zgodą prorektora | Paweł Kaczmarek, INZ004103 L, 30 h (limit 180 h) |
+| UC09 | braki w obsadzie i pensum, propozycje w różnych stanach | semestr 2026/27-L |
+| UC09 | brak planów (K2) | semestr 2025/26-L |
+| UC12 | otwarta propozycja | token `00000000-0000-4000-8000-000000000001` |
+| UC12 | otwarta propozycja wymagająca zgody (K2) | token `00000000-0000-4000-8000-000000000002` |
+| UC12 | istnieje nowsza wersja (K1) | token `00000000-0000-4000-8000-000000000003` |
+| UC12 | upłynął termin (K1) | token `00000000-0000-4000-8000-000000000004` |
+| UC17 | zatwierdzony plan ze zmianą po zatwierdzeniu i dwa plany w przygotowaniu | semestr 2026/27-L |
+
+Termin odpowiedzi otwartych propozycji to 14 dni od uruchomienia seeda – po tym czasie wystarczy ponowić `bun run db:seed`.
+
+Limit za zgodą prorektora (300%) jest wartością przykładową: RB6 nie podaje górnej granicy.
 
 ## Struktura
 

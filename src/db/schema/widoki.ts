@@ -1,4 +1,4 @@
-import { boolean, date, integer, pgView, text } from "drizzle-orm/pg-core";
+import { boolean, date, integer, pgView, text, timestamp } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { rodzajSemestru, statusPropozycji } from "./enums";
 
@@ -23,7 +23,6 @@ export const vZapotrzebowanie = pgView("v_zapotrzebowanie", {
   formaZajecId: integer().notNull(),
   liczbaStudentow: integer().notNull(),
   rzeczywistaLiczbaGrup: integer(),
-  przewidywanaLiczbaGrup: integer().notNull(),
   liczbaGrup: integer().notNull(),
   liczbaGodzin: integer().notNull(),
   godzinyNieobsadzone: integer().notNull(),
@@ -34,7 +33,6 @@ export const vZapotrzebowanie = pgView("v_zapotrzebowanie", {
     z.forma_zajec_id,
     z.liczba_studentow,
     z.rzeczywista_liczba_grup,
-    m.przewidywana_liczba_grup,
     g.liczba_grup,
     g.liczba_grup * f.liczba_godzin as liczba_godzin,
     g.liczba_grup * f.liczba_godzin - p.obsadzone as godziny_nieobsadzone
@@ -42,15 +40,12 @@ export const vZapotrzebowanie = pgView("v_zapotrzebowanie", {
   join forma_zajec f on f.id = z.forma_zajec_id
   join kurs k on k.id = f.kurs_id
   cross join lateral (
-    select greatest(1, z.liczba_studentow / case f.rodzaj
+    select coalesce(z.rzeczywista_liczba_grup, greatest(1, z.liczba_studentow / case f.rodzaj
       when 'W' then case when k.ogolny then 70 else 30 end
       when 'C' then 25
       when 'S' then 15
       else 10
-    end) as przewidywana_liczba_grup
-  ) m
-  cross join lateral (
-    select coalesce(z.rzeczywista_liczba_grup, m.przewidywana_liczba_grup) as liczba_grup
+    end)) as liczba_grup
   ) g
   cross join lateral (
     select coalesce(sum(pz.liczba_godzin), 0)::integer as obsadzone
@@ -79,6 +74,29 @@ export const vPlanPowierzen = pgView("v_plan_powierzen", {
   from plan_powierzen pp
 `);
 
+export const vPowierzenieZajec = pgView("v_powierzenie_zajec", {
+  id: integer().notNull(),
+  zapotrzebowanieId: integer().notNull(),
+  prowadzacyId: integer().notNull(),
+  liczbaGodzin: integer().notNull(),
+  dataModyfikacji: timestamp({ withTimezone: true }).notNull(),
+  poZatwierdzeniu: boolean().notNull(),
+}).as(sql`
+  select
+    pz.id,
+    pz.zapotrzebowanie_id,
+    pz.prowadzacy_id,
+    pz.liczba_godzin,
+    pz.data_modyfikacji,
+    coalesce(
+      (pz.data_modyfikacji at time zone 'Europe/Warsaw')::date > pp.data_zatwierdzenia,
+      false
+    ) as po_zatwierdzeniu
+  from powierzenie_zajec pz
+  join zapotrzebowanie z on z.id = pz.zapotrzebowanie_id
+  join plan_powierzen pp on pp.id = z.plan_powierzen_id
+`);
+
 export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
   id: integer().notNull(),
   nauczycielAkademickiId: integer().notNull(),
@@ -100,13 +118,18 @@ export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
     gp.godziny_powierzone,
     greatest(pz.pensum_po_znizkach - gp.godziny_powierzone, 0) as brakujace_godziny,
     greatest(gp.godziny_powierzone - pz.pensum_po_znizkach, 0) as godziny_ponadwymiarowe,
-    round(b.pensum_bazowe * n.limit_maks_procent / 100.0)::integer as limit_godzin,
-    gp.godziny_powierzone * 100 > b.pensum_bazowe * n.prog_zgody_procent as wymaga_zgody_pisemnej
+    floor(b.pensum_bazowe * (
+      case when r.zgoda_prorektora
+        then coalesce(n.limit_ze_zgoda_prorektora, n.limit_maksymalny)
+        else n.limit_maksymalny
+      end
+    ) / 100.0)::integer as limit_godzin,
+    gp.godziny_powierzone * 100 > b.pensum_bazowe * g.prog_zgody_pisemnej as wymaga_zgody_pisemnej
   from roczne_rozliczenie_pensum r
-  join norma_pensum n
-    on n.grupa_pracownicza = r.grupa_pracownicza and n.stanowisko = r.stanowisko
+  join norma_pensum n on n.id = r.norma_pensum_id
+  join grupa_pracownicza g on g.id = n.grupa_pracownicza_id
   cross join lateral (
-    select round(r.wymiar_etatu * n.pensum_etatowe)::integer as pensum_bazowe
+    select round(r.wymiar_etatu * n.pensum_bazowe)::integer as pensum_bazowe
   ) b
   cross join lateral (
     select
@@ -119,7 +142,7 @@ export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
     select greatest(
       greatest(
         b.pensum_bazowe - z.ograniczone,
-        round(b.pensum_bazowe * n.min_pensum_po_znizkach_procent / 100)
+        round(b.pensum_bazowe * g.min_pensum_po_znizkach / 100)
       ) - z.wazne_zadania,
       0
     )::integer as pensum_po_znizkach
@@ -137,7 +160,8 @@ export const vRoczneRozliczeniePensum = pgView("v_roczne_rozliczenie_pensum", {
 
 export const vWersjaPropozycji = pgView("v_wersja_propozycji", {
   id: integer().notNull(),
-  propozycjaPrzydzialuId: integer().notNull(),
+  prowadzacyId: integer().notNull(),
+  semestrId: integer().notNull(),
   numer: integer().notNull(),
   status: statusPropozycji().notNull(),
   aktualna: boolean().notNull(),
@@ -145,14 +169,14 @@ export const vWersjaPropozycji = pgView("v_wersja_propozycji", {
 }).as(sql`
   select
     w.id,
-    w.propozycja_przydzialu_id,
+    w.prowadzacy_id,
+    w.semestr_id,
     w.numer,
     w.status,
-    w.numer = max(w.numer) over (partition by w.propozycja_przydzialu_id) as aktualna,
+    w.numer = max(w.numer) over (partition by w.prowadzacy_id, w.semestr_id) as aktualna,
     coalesce(rr.wymaga_zgody_pisemnej, false) as wymaga_zgody_pisemnej
   from wersja_propozycji w
-  join propozycja_przydzialu p on p.id = w.propozycja_przydzialu_id
-  join semestr s on s.id = p.semestr_id
+  join semestr s on s.id = w.semestr_id
   left join v_roczne_rozliczenie_pensum rr
-    on rr.nauczyciel_akademicki_id = p.prowadzacy_id and rr.rok_akademicki_id = s.rok_akademicki_id
+    on rr.nauczyciel_akademicki_id = w.prowadzacy_id and rr.rok_akademicki_id = s.rok_akademicki_id
 `);

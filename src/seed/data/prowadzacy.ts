@@ -1,4 +1,5 @@
-import type { GrupaPracownicza, PodstawaZnizki, RodzajZajec, Stanowisko } from "./typy";
+import type { GrupaPracownicza } from "./normy";
+import type { PodstawaZnizki, RodzajZajec, Stanowisko } from "./typy";
 
 type Osoba = {
   wydzial: string;
@@ -40,7 +41,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     numerPracownika: "104215",
     kompetencje: ["INZ003101", "INZ003103", "INZ003201", "INZ004101"],
     rozliczenia: [
-      { rok: "2026/27", grupaPracownicza: "badawczoDydaktyczna", stanowisko: "adiunkt", wymiarEtatu: "1.00" },
+      { rok: "2026/27", grupaPracownicza: "badawczo-dydaktyczna", stanowisko: "adiunkt", wymiarEtatu: "1.00" },
     ],
   },
   {
@@ -52,7 +53,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     numerPracownika: "098734",
     kompetencje: ["INZ001102", "INZ003101", "INZ003103", "INZ004102", "INZ004103", "INZ005101"],
     rozliczenia: [
-      { rok: "2026/27", grupaPracownicza: "badawczoDydaktyczna", stanowisko: "adiunkt", wymiarEtatu: "1.00" },
+      { rok: "2026/27", grupaPracownicza: "badawczo-dydaktyczna", stanowisko: "adiunkt", wymiarEtatu: "1.00" },
     ],
   },
   {
@@ -66,7 +67,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     rozliczenia: [
       {
         rok: "2026/27",
-        grupaPracownicza: "badawczoDydaktyczna",
+        grupaPracownicza: "badawczo-dydaktyczna",
         stanowisko: "adiunkt",
         wymiarEtatu: "1.00",
         znizki: [{ podstawa: "pelnionaFunkcja", opis: "Prodziekan ds. kształcenia", liczbaGodzin: 60 }],
@@ -80,9 +81,9 @@ export const nauczyciele: NauczycielAkademicki[] = [
     nazwisko: "Wiśniewski",
     adresEmail: "tomasz.wisniewski@pwr.edu.pl",
     numerPracownika: "112087",
-    kompetencje: ["INZ001101", "INZ003101", "INZ003102", "INZ003201", "INZ004102", "INZ005101"],
+    kompetencje: ["INZ001101", "INZ002101", "INZ003101", "INZ003102", "INZ003201", "INZ004102", "INZ005101"],
     rozliczenia: [
-      { rok: "2026/27", grupaPracownicza: "badawczoDydaktyczna", stanowisko: "asystent", wymiarEtatu: "1.00" },
+      { rok: "2026/27", grupaPracownicza: "badawczo-dydaktyczna", stanowisko: "asystent", wymiarEtatu: "1.00" },
     ],
   },
   {
@@ -117,7 +118,7 @@ export const nauczyciele: NauczycielAkademicki[] = [
     rozliczenia: [
       {
         rok: "2026/27",
-        grupaPracownicza: "badawczoDydaktyczna",
+        grupaPracownicza: "badawczo-dydaktyczna",
         stanowisko: "profesor",
         wymiarEtatu: "1.00",
         znizki: [
@@ -125,6 +126,60 @@ export const nauczyciele: NauczycielAkademicki[] = [
           { podstawa: "osiagnieciaNaukowe", opis: "Kierownik projektu NCN OPUS", liczbaGodzin: 30 },
         ],
       },
+    ],
+  },
+  {
+    wydzial: "W4N",
+    tytul: "dr inż.",
+    imie: "Katarzyna",
+    nazwisko: "Wójcik",
+    adresEmail: "katarzyna.wojcik@pwr.edu.pl",
+    numerPracownika: "115320",
+    kompetencje: ["INZ002101", "INZ002102", "INZ004103"],
+    rozliczenia: [
+      { rok: "2026/27", grupaPracownicza: "badawczo-dydaktyczna", stanowisko: "adiunkt", wymiarEtatu: "0.50" },
+    ],
+  },
+  {
+    wydzial: "W4N",
+    tytul: "dr inż.",
+    imie: "Paweł",
+    nazwisko: "Kaczmarek",
+    adresEmail: "pawel.kaczmarek@pwr.edu.pl",
+    numerPracownika: "116044",
+    kompetencje: ["INZ002101", "INZ002102", "INZ004103"],
+    rozliczenia: [
+      {
+        rok: "2026/27",
+        grupaPracownicza: "badawczo-dydaktyczna",
+        stanowisko: "adiunkt",
+        wymiarEtatu: "0.25",
+        zgodaProrektora: true,
+      },
+    ],
+  },
+  {
+    wydzial: "W8N",
+    tytul: "dr",
+    imie: "Magdalena",
+    nazwisko: "Zielińska",
+    adresEmail: "magdalena.zielinska@pwr.edu.pl",
+    numerPracownika: "103871",
+    kompetencje: ["ZAR002101", "ZAR002102"],
+    rozliczenia: [
+      { rok: "2026/27", grupaPracownicza: "badawczo-dydaktyczna", stanowisko: "adiunkt", wymiarEtatu: "1.00" },
+    ],
+  },
+  {
+    wydzial: "W8N",
+    tytul: "mgr inż.",
+    imie: "Robert",
+    nazwisko: "Szymański",
+    adresEmail: "robert.szymanski@pwr.edu.pl",
+    numerPracownika: "114209",
+    kompetencje: ["ZAR002102"],
+    rozliczenia: [
+      { rok: "2026/27", grupaPracownicza: "badawczo-dydaktyczna", stanowisko: "asystent", wymiarEtatu: "1.00" },
     ],
   },
 ];

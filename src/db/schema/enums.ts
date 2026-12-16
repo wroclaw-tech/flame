@@ -4,7 +4,6 @@ export const rodzajZajec = pgEnum("rodzaj_zajec", ["W", "C", "L", "P", "S"]);
 export const rodzajSemestru = pgEnum("rodzaj_semestru", ["zimowy", "letni"]);
 export const stopienStudiow = pgEnum("stopien_studiow", ["I", "II"]);
 export const formaStudiow = pgEnum("forma_studiow", ["stacjonarne", "niestacjonarne"]);
-export const grupaPracownicza = pgEnum("grupa_pracownicza", ["badawczoDydaktyczna", "dydaktyczna"]);
 export const stanowisko = pgEnum("stanowisko", [
   "profesor",
   "profesorUczelni",

@@ -1,5 +1,5 @@
 import * as schema from "../../db/schema";
-import { normyPensum } from "../data/normy";
+import { grupyPracownicze, kluczNormy, normyPensum } from "../data/normy";
 import { eksperci, nauczyciele, preferencje } from "../data/prowadzacy";
 import { czas, indeks, type Indeks, type Tx } from "./wspolne";
 
@@ -11,7 +11,19 @@ type Klucze = {
 };
 
 export async function wstawProwadzacych(tx: Tx, { wydzialId, kursId, rokId, semestrId }: Klucze) {
-  await tx.insert(schema.normaPensum).values(normyPensum);
+  const grupaId = indeks<number>("grupa pracownicza");
+  for (const g of await tx.insert(schema.grupaPracownicza).values(grupyPracownicze).returning()) {
+    grupaId.set(g.nazwa, g.id);
+  }
+
+  const normaId = indeks<number>("norma pensum");
+  for (const { grupaPracownicza, ...norma } of normyPensum) {
+    const [wiersz] = await tx
+      .insert(schema.normaPensum)
+      .values({ ...norma, grupaPracowniczaId: grupaId.get(grupaPracownicza) })
+      .returning();
+    normaId.set(kluczNormy(grupaPracownicza, norma.stanowisko), wiersz!.id);
+  }
 
   const prowadzacyId = indeks<number>("prowadzacy");
   for (const o of [...nauczyciele, ...eksperci]) {
@@ -40,8 +52,7 @@ export async function wstawProwadzacych(tx: Tx, { wydzialId, kursId, rokId, seme
         .values({
           nauczycielAkademickiId: id,
           rokAkademickiId: rokId.get(r.rok),
-          grupaPracownicza: r.grupaPracownicza,
-          stanowisko: r.stanowisko,
+          normaPensumId: normaId.get(kluczNormy(r.grupaPracownicza, r.stanowisko)),
           wymiarEtatu: r.wymiarEtatu,
           zgodaProrektora: r.zgodaProrektora ?? false,
         })

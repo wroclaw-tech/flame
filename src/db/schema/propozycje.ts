@@ -10,6 +10,7 @@ import {
   text,
   timestamp,
   unique,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import {
@@ -23,8 +24,8 @@ import {
 import { powierzenieZajec, semestr } from "./organizacja";
 import { prowadzacy } from "./prowadzacy";
 
-export const propozycjaPrzydzialu = pgTable(
-  "propozycja_przydzialu",
+export const wersjaPropozycji = pgTable(
+  "wersja_propozycji",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     prowadzacyId: integer()
@@ -33,29 +34,16 @@ export const propozycjaPrzydzialu = pgTable(
     semestrId: integer()
       .notNull()
       .references(() => semestr.id),
-  },
-  (t) => [unique().on(t.prowadzacyId, t.semestrId)],
-);
-
-export const wersjaPropozycji = pgTable(
-  "wersja_propozycji",
-  {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    propozycjaPrzydzialuId: integer().notNull(),
     numer: integer().notNull(),
     dataWyslania: timestamp({ withTimezone: true }).notNull(),
     terminOdpowiedzi: date().notNull(),
     status: statusPropozycji().notNull().default("wyslana"),
     dataAkceptacji: date(),
     dodatkowaInformacja: text(),
+    token: uuid().notNull().unique().defaultRandom(),
   },
   (t) => [
-    foreignKey({
-      name: "wersja_propozycji_propozycja_fk",
-      columns: [t.propozycjaPrzydzialuId],
-      foreignColumns: [propozycjaPrzydzialu.id],
-    }).onDelete("cascade"),
-    unique().on(t.propozycjaPrzydzialuId, t.numer),
+    unique().on(t.prowadzacyId, t.semestrId, t.numer),
     check("wersja_propozycji_numer_check", sql`${t.numer} >= 1`),
   ],
 );
