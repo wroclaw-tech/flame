@@ -5,7 +5,6 @@ export type InstancjaPlanu = { oznaczenie: string; planStudiow: string; semestrR
 export type Powierzenie = {
   prowadzacy: string;
   liczbaGodzin: number;
-  poZatwierdzeniu?: boolean;
   dataModyfikacji?: string;
 };
 
@@ -43,6 +42,10 @@ const lewandowski = "adam.lewandowski@pwr.edu.pl";
 const wisniewski = "tomasz.wisniewski@pwr.edu.pl";
 const zajac = "ewa.zajac@pwr.edu.pl";
 const dabrowski = "marek.dabrowski@pwr.edu.pl";
+const wojcik = "katarzyna.wojcik@pwr.edu.pl";
+const kaczmarek = "pawel.kaczmarek@pwr.edu.pl";
+const zielinska = "magdalena.zielinska@pwr.edu.pl";
+const szymanski = "robert.szymanski@pwr.edu.pl";
 const kaminski = "michal.kaminski@softwarehouse.pl";
 
 export const instancjePlanu: InstancjaPlanu[] = [
@@ -50,6 +53,7 @@ export const instancjePlanu: InstancjaPlanu[] = [
   { oznaczenie: "IST-I-S nabór 2025", planStudiow: "IST-I-S", semestrRozpoczecia: "2025/26-Z" },
   { oznaczenie: "INS-I-S nabór 2026", planStudiow: "INS-I-S", semestrRozpoczecia: "2026/27-Z" },
   { oznaczenie: "IST-II-S nabór 2026", planStudiow: "IST-II-S", semestrRozpoczecia: "2026/27-Z" },
+  { oznaczenie: "IZ-I-S nabór 2026", planStudiow: "IZ-I-S", semestrRozpoczecia: "2026/27-Z" },
 ];
 
 export const planyPowierzen: PlanPowierzen[] = [
@@ -87,7 +91,6 @@ export const planyPowierzen: PlanPowierzen[] = [
           {
             prowadzacy: zajac,
             liczbaGodzin: 15,
-            poZatwierdzeniu: true,
             dataModyfikacji: "2026-11-05T09:10:00+01:00",
           },
         ],
@@ -241,6 +244,71 @@ export const planyPowierzen: PlanPowierzen[] = [
       },
       { kurs: "INZ004104", forma: "W", liczbaStudentow: 48, powierzenia: [{ prowadzacy: zajac, liczbaGodzin: 30 }] },
       { kurs: "INZ004104", forma: "C", liczbaStudentow: 48, powierzenia: [{ prowadzacy: zajac, liczbaGodzin: 30 }] },
+    ],
+  },
+  {
+    instancja: "INS-I-S nabór 2026",
+    semestr: "2026/27-L",
+    dataZatwierdzenia: "2026-12-08",
+    dataPrzekazania: "2026-12-09",
+    dataModyfikacji: "2026-11-27T12:00:00+01:00",
+    zapotrzebowania: [
+      { kurs: "INZ002101", forma: "W", liczbaStudentow: 52, powierzenia: [{ prowadzacy: wojcik, liczbaGodzin: 30 }] },
+      {
+        kurs: "INZ002101",
+        forma: "L",
+        liczbaStudentow: 52,
+        rzeczywistaLiczbaGrup: 6,
+        powierzenia: [
+          { prowadzacy: wojcik, liczbaGodzin: 90 },
+          { prowadzacy: kaczmarek, liczbaGodzin: 60 },
+          { prowadzacy: wisniewski, liczbaGodzin: 30, dataModyfikacji: "2026-12-14T10:30:00+01:00" },
+        ],
+        zgloszenia: [
+          {
+            dataZgloszenia: "2026-12-11T09:15:00+01:00",
+            liczbaGrup: 1,
+            uzasadnienie: "Na kurs zapisali się studenci z wznowienia – grupy przekraczają liczbę stanowisk w laboratorium.",
+            status: "zrealizowane",
+          },
+        ],
+      },
+      { kurs: "INZ002102", forma: "W", liczbaStudentow: 52, powierzenia: [{ prowadzacy: wojcik, liczbaGodzin: 30 }] },
+      {
+        kurs: "INZ002102",
+        forma: "L",
+        liczbaStudentow: 52,
+        powierzenia: [
+          { prowadzacy: wojcik, liczbaGodzin: 90 },
+          { prowadzacy: kaczmarek, liczbaGodzin: 60 },
+        ],
+      },
+    ],
+  },
+  {
+    instancja: "IZ-I-S nabór 2026",
+    semestr: "2026/27-L",
+    dataModyfikacji: "2026-12-03T11:00:00+01:00",
+    zapotrzebowania: [
+      {
+        kurs: "ZAR002101",
+        forma: "W",
+        liczbaStudentow: 60,
+        powierzenia: [{ prowadzacy: zielinska, liczbaGodzin: 60 }],
+      },
+      {
+        kurs: "ZAR002101",
+        forma: "C",
+        liczbaStudentow: 60,
+        powierzenia: [{ prowadzacy: zielinska, liczbaGodzin: 30 }],
+      },
+      { kurs: "ZAR002102", forma: "W", liczbaStudentow: 60, powierzenia: [] },
+      {
+        kurs: "ZAR002102",
+        forma: "L",
+        liczbaStudentow: 60,
+        powierzenia: [{ prowadzacy: szymanski, liczbaGodzin: 60 }],
+      },
     ],
   },
 ];

@@ -56,7 +56,6 @@ export async function wstawPowierzenia(tx: Tx, { planStudiowId, semestrId, forma
             zapotrzebowanieId: zapotrzebowanie!.id,
             prowadzacyId: prowadzacyId.get(pw.prowadzacy),
             liczbaGodzin: pw.liczbaGodzin,
-            poZatwierdzeniu: pw.poZatwierdzeniu ?? false,
             dataModyfikacji: czas(pw.dataModyfikacji ?? p.dataModyfikacji),
           })
           .returning();

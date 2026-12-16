@@ -1,5 +1,5 @@
 {
-  "id": "b2f4d9a2-1f87-48e6-919d-3f7d8e78462a",
+  "id": "52081cdd-b162-4614-982a-e912213d1369",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -675,13 +675,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "po_zatwierdzeniu": {
-          "name": "po_zatwierdzeniu",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "data_modyfikacji": {
           "name": "data_modyfikacji",
           "type": "timestamp with time zone",
@@ -1072,6 +1065,71 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.grupa_pracownicza": {
+      "name": "grupa_pracownicza",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "grupa_pracownicza_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "nazwa": {
+          "name": "nazwa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prog_zgody_pisemnej": {
+          "name": "prog_zgody_pisemnej",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "min_pensum_po_znizkach": {
+          "name": "min_pensum_po_znizkach",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "grupa_pracownicza_nazwa_unique": {
+          "name": "grupa_pracownicza_nazwa_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "nazwa"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "grupa_pracownicza_prog_zgody_check": {
+          "name": "grupa_pracownicza_prog_zgody_check",
+          "value": "\"grupa_pracownicza\".\"prog_zgody_pisemnej\" >= 100"
+        },
+        "grupa_pracownicza_min_pensum_check": {
+          "name": "grupa_pracownicza_min_pensum_check",
+          "value": "\"grupa_pracownicza\".\"min_pensum_po_znizkach\" between 0 and 100"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.kompetencja": {
       "name": "kompetencja",
       "schema": "",
@@ -1178,6 +1236,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "wydzial_id": {
+          "name": "wydzial_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -1188,6 +1252,19 @@
           "tableTo": "prowadzacy",
           "columnsFrom": [
             "prowadzacy_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "konto_uzytkownika_wydzial_id_wydzial_id_fk": {
+          "name": "konto_uzytkownika_wydzial_id_wydzial_id_fk",
+          "tableFrom": "konto_uzytkownika",
+          "tableTo": "wydzial",
+          "columnsFrom": [
+            "wydzial_id"
           ],
           "columnsTo": [
             "id"
@@ -1273,10 +1350,26 @@
       "name": "norma_pensum",
       "schema": "",
       "columns": {
-        "grupa_pracownicza": {
-          "name": "grupa_pracownicza",
-          "type": "grupa_pracownicza",
-          "typeSchema": "public",
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "norma_pensum_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "grupa_pracownicza_id": {
+          "name": "grupa_pracownicza_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -1287,45 +1380,67 @@
           "primaryKey": false,
           "notNull": true
         },
-        "pensum_etatowe": {
-          "name": "pensum_etatowe",
+        "pensum_bazowe": {
+          "name": "pensum_bazowe",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "prog_zgody_procent": {
-          "name": "prog_zgody_procent",
+        "limit_maksymalny": {
+          "name": "limit_maksymalny",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "limit_maks_procent": {
-          "name": "limit_maks_procent",
+        "limit_ze_zgoda_prorektora": {
+          "name": "limit_ze_zgoda_prorektora",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
-        },
-        "min_pensum_po_znizkach_procent": {
-          "name": "min_pensum_po_znizkach_procent",
-          "type": "numeric(5, 2)",
-          "primaryKey": false,
-          "notNull": true
+          "notNull": false
         }
       },
       "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "norma_pensum_grupa_pracownicza_stanowisko_pk": {
-          "name": "norma_pensum_grupa_pracownicza_stanowisko_pk",
+      "foreignKeys": {
+        "norma_pensum_grupa_pracownicza_id_grupa_pracownicza_id_fk": {
+          "name": "norma_pensum_grupa_pracownicza_id_grupa_pracownicza_id_fk",
+          "tableFrom": "norma_pensum",
+          "tableTo": "grupa_pracownicza",
+          "columnsFrom": [
+            "grupa_pracownicza_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "norma_pensum_grupaPracowniczaId_stanowisko_unique": {
+          "name": "norma_pensum_grupaPracowniczaId_stanowisko_unique",
+          "nullsNotDistinct": false,
           "columns": [
-            "grupa_pracownicza",
+            "grupa_pracownicza_id",
             "stanowisko"
           ]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "norma_pensum_pensum_bazowe_check": {
+          "name": "norma_pensum_pensum_bazowe_check",
+          "value": "\"norma_pensum\".\"pensum_bazowe\" > 0"
+        },
+        "norma_pensum_limit_maksymalny_check": {
+          "name": "norma_pensum_limit_maksymalny_check",
+          "value": "\"norma_pensum\".\"limit_maksymalny\" >= 100"
+        },
+        "norma_pensum_limit_ze_zgoda_check": {
+          "name": "norma_pensum_limit_ze_zgoda_check",
+          "value": "\"norma_pensum\".\"limit_ze_zgoda_prorektora\" > \"norma_pensum\".\"limit_maksymalny\""
+        }
+      },
       "isRLSEnabled": false
     },
     "public.preferencja_prowadzacego": {
@@ -1551,17 +1666,9 @@
           "primaryKey": false,
           "notNull": true
         },
-        "grupa_pracownicza": {
-          "name": "grupa_pracownicza",
-          "type": "grupa_pracownicza",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "stanowisko": {
-          "name": "stanowisko",
-          "type": "stanowisko",
-          "typeSchema": "public",
+        "norma_pensum_id": {
+          "name": "norma_pensum_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -1612,12 +1719,10 @@
           "tableFrom": "roczne_rozliczenie_pensum",
           "tableTo": "norma_pensum",
           "columnsFrom": [
-            "grupa_pracownicza",
-            "stanowisko"
+            "norma_pensum_id"
           ],
           "columnsTo": [
-            "grupa_pracownicza",
-            "stanowisko"
+            "id"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
@@ -2048,84 +2153,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.propozycja_przydzialu": {
-      "name": "propozycja_przydzialu",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "propozycja_przydzialu_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "prowadzacy_id": {
-          "name": "prowadzacy_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "semestr_id": {
-          "name": "semestr_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "propozycja_przydzialu_prowadzacy_id_prowadzacy_id_fk": {
-          "name": "propozycja_przydzialu_prowadzacy_id_prowadzacy_id_fk",
-          "tableFrom": "propozycja_przydzialu",
-          "tableTo": "prowadzacy",
-          "columnsFrom": [
-            "prowadzacy_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "propozycja_przydzialu_semestr_id_semestr_id_fk": {
-          "name": "propozycja_przydzialu_semestr_id_semestr_id_fk",
-          "tableFrom": "propozycja_przydzialu",
-          "tableTo": "semestr",
-          "columnsFrom": [
-            "semestr_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "propozycja_przydzialu_prowadzacyId_semestrId_unique": {
-          "name": "propozycja_przydzialu_prowadzacyId_semestrId_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "prowadzacy_id",
-            "semestr_id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.rozwiazanie_uwagi": {
       "name": "rozwiazanie_uwagi",
       "schema": "",
@@ -2326,8 +2353,14 @@
             "cycle": false
           }
         },
-        "propozycja_przydzialu_id": {
-          "name": "propozycja_przydzialu_id",
+        "prowadzacy_id": {
+          "name": "prowadzacy_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestr_id": {
+          "name": "semestr_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -2369,31 +2402,59 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "token": {
+          "name": "token",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "wersja_propozycji_propozycja_fk": {
-          "name": "wersja_propozycji_propozycja_fk",
+        "wersja_propozycji_prowadzacy_id_prowadzacy_id_fk": {
+          "name": "wersja_propozycji_prowadzacy_id_prowadzacy_id_fk",
           "tableFrom": "wersja_propozycji",
-          "tableTo": "propozycja_przydzialu",
+          "tableTo": "prowadzacy",
           "columnsFrom": [
-            "propozycja_przydzialu_id"
+            "prowadzacy_id"
           ],
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "wersja_propozycji_semestr_id_semestr_id_fk": {
+          "name": "wersja_propozycji_semestr_id_semestr_id_fk",
+          "tableFrom": "wersja_propozycji",
+          "tableTo": "semestr",
+          "columnsFrom": [
+            "semestr_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "wersja_propozycji_propozycjaPrzydzialuId_numer_unique": {
-          "name": "wersja_propozycji_propozycjaPrzydzialuId_numer_unique",
+        "wersja_propozycji_token_unique": {
+          "name": "wersja_propozycji_token_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "propozycja_przydzialu_id",
+            "token"
+          ]
+        },
+        "wersja_propozycji_prowadzacyId_semestrId_numer_unique": {
+          "name": "wersja_propozycji_prowadzacyId_semestrId_numer_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "prowadzacy_id",
+            "semestr_id",
             "numer"
           ]
         }
@@ -2415,14 +2476,6 @@
       "values": [
         "stacjonarne",
         "niestacjonarne"
-      ]
-    },
-    "public.grupa_pracownicza": {
-      "name": "grupa_pracownicza",
-      "schema": "public",
-      "values": [
-        "badawczoDydaktyczna",
-        "dydaktyczna"
       ]
     },
     "public.kanal_odpowiedzi": {
@@ -2597,6 +2650,51 @@
       "isExisting": false,
       "materialized": false
     },
+    "public.v_powierzenie_zajec": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zapotrzebowanieId": {
+          "name": "zapotrzebowanieId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prowadzacyId": {
+          "name": "prowadzacyId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "liczbaGodzin": {
+          "name": "liczbaGodzin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dataModyfikacji": {
+          "name": "dataModyfikacji",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "poZatwierdzeniu": {
+          "name": "poZatwierdzeniu",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "definition": "\n  select\n    pz.id,\n    pz.zapotrzebowanie_id,\n    pz.prowadzacy_id,\n    pz.liczba_godzin,\n    pz.data_modyfikacji,\n    coalesce(\n      (pz.data_modyfikacji at time zone 'Europe/Warsaw')::date > pp.data_zatwierdzenia,\n      false\n    ) as po_zatwierdzeniu\n  from powierzenie_zajec pz\n  join zapotrzebowanie z on z.id = pz.zapotrzebowanie_id\n  join plan_powierzen pp on pp.id = z.plan_powierzen_id\n",
+      "name": "v_powierzenie_zajec",
+      "schema": "public",
+      "isExisting": false,
+      "materialized": false
+    },
     "public.v_roczne_rozliczenie_pensum": {
       "columns": {
         "id": {
@@ -2660,7 +2758,7 @@
           "notNull": true
         }
       },
-      "definition": "\n  select\n    r.id,\n    r.nauczyciel_akademicki_id,\n    r.rok_akademicki_id,\n    b.pensum_bazowe,\n    pz.pensum_po_znizkach,\n    gp.godziny_powierzone,\n    greatest(pz.pensum_po_znizkach - gp.godziny_powierzone, 0) as brakujace_godziny,\n    greatest(gp.godziny_powierzone - pz.pensum_po_znizkach, 0) as godziny_ponadwymiarowe,\n    round(b.pensum_bazowe * n.limit_maks_procent / 100.0)::integer as limit_godzin,\n    gp.godziny_powierzone * 100 > b.pensum_bazowe * n.prog_zgody_procent as wymaga_zgody_pisemnej\n  from roczne_rozliczenie_pensum r\n  join norma_pensum n\n    on n.grupa_pracownicza = r.grupa_pracownicza and n.stanowisko = r.stanowisko\n  cross join lateral (\n    select round(r.wymiar_etatu * n.pensum_etatowe)::integer as pensum_bazowe\n  ) b\n  cross join lateral (\n    select\n      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa <> 'wazneZadaniaUczelni'), 0) as ograniczone,\n      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa = 'wazneZadaniaUczelni'), 0) as wazne_zadania\n    from znizka_pensum zn\n    where zn.roczne_rozliczenie_pensum_id = r.id\n  ) z\n  cross join lateral (\n    select greatest(\n      greatest(\n        b.pensum_bazowe - z.ograniczone,\n        round(b.pensum_bazowe * n.min_pensum_po_znizkach_procent / 100)\n      ) - z.wazne_zadania,\n      0\n    )::integer as pensum_po_znizkach\n  ) pz\n  cross join lateral (\n    select coalesce(sum(pw.liczba_godzin), 0)::integer as godziny_powierzone\n    from powierzenie_zajec pw\n    join zapotrzebowanie zp on zp.id = pw.zapotrzebowanie_id\n    join plan_powierzen pp on pp.id = zp.plan_powierzen_id\n    join semestr s on s.id = pp.semestr_id\n    where pw.prowadzacy_id = r.nauczyciel_akademicki_id\n      and s.rok_akademicki_id = r.rok_akademicki_id\n  ) gp\n",
+      "definition": "\n  select\n    r.id,\n    r.nauczyciel_akademicki_id,\n    r.rok_akademicki_id,\n    b.pensum_bazowe,\n    pz.pensum_po_znizkach,\n    gp.godziny_powierzone,\n    greatest(pz.pensum_po_znizkach - gp.godziny_powierzone, 0) as brakujace_godziny,\n    greatest(gp.godziny_powierzone - pz.pensum_po_znizkach, 0) as godziny_ponadwymiarowe,\n    floor(b.pensum_bazowe * (\n      case when r.zgoda_prorektora\n        then coalesce(n.limit_ze_zgoda_prorektora, n.limit_maksymalny)\n        else n.limit_maksymalny\n      end\n    ) / 100.0)::integer as limit_godzin,\n    gp.godziny_powierzone * 100 > b.pensum_bazowe * g.prog_zgody_pisemnej as wymaga_zgody_pisemnej\n  from roczne_rozliczenie_pensum r\n  join norma_pensum n on n.id = r.norma_pensum_id\n  join grupa_pracownicza g on g.id = n.grupa_pracownicza_id\n  cross join lateral (\n    select round(r.wymiar_etatu * n.pensum_bazowe)::integer as pensum_bazowe\n  ) b\n  cross join lateral (\n    select\n      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa <> 'wazneZadaniaUczelni'), 0) as ograniczone,\n      coalesce(sum(zn.liczba_godzin) filter (where zn.podstawa = 'wazneZadaniaUczelni'), 0) as wazne_zadania\n    from znizka_pensum zn\n    where zn.roczne_rozliczenie_pensum_id = r.id\n  ) z\n  cross join lateral (\n    select greatest(\n      greatest(\n        b.pensum_bazowe - z.ograniczone,\n        round(b.pensum_bazowe * g.min_pensum_po_znizkach / 100)\n      ) - z.wazne_zadania,\n      0\n    )::integer as pensum_po_znizkach\n  ) pz\n  cross join lateral (\n    select coalesce(sum(pw.liczba_godzin), 0)::integer as godziny_powierzone\n    from powierzenie_zajec pw\n    join zapotrzebowanie zp on zp.id = pw.zapotrzebowanie_id\n    join plan_powierzen pp on pp.id = zp.plan_powierzen_id\n    join semestr s on s.id = pp.semestr_id\n    where pw.prowadzacy_id = r.nauczyciel_akademicki_id\n      and s.rok_akademicki_id = r.rok_akademicki_id\n  ) gp\n",
       "name": "v_roczne_rozliczenie_pensum",
       "schema": "public",
       "isExisting": false,
@@ -2708,8 +2806,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "propozycjaPrzydzialuId": {
-          "name": "propozycjaPrzydzialuId",
+        "prowadzacyId": {
+          "name": "prowadzacyId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semestrId": {
+          "name": "semestrId",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -2740,7 +2844,7 @@
           "notNull": true
         }
       },
-      "definition": "\n  select\n    w.id,\n    w.propozycja_przydzialu_id,\n    w.numer,\n    w.status,\n    w.numer = max(w.numer) over (partition by w.propozycja_przydzialu_id) as aktualna,\n    coalesce(rr.wymaga_zgody_pisemnej, false) as wymaga_zgody_pisemnej\n  from wersja_propozycji w\n  join propozycja_przydzialu p on p.id = w.propozycja_przydzialu_id\n  join semestr s on s.id = p.semestr_id\n  left join v_roczne_rozliczenie_pensum rr\n    on rr.nauczyciel_akademicki_id = p.prowadzacy_id and rr.rok_akademicki_id = s.rok_akademicki_id\n",
+      "definition": "\n  select\n    w.id,\n    w.prowadzacy_id,\n    w.semestr_id,\n    w.numer,\n    w.status,\n    w.numer = max(w.numer) over (partition by w.prowadzacy_id, w.semestr_id) as aktualna,\n    coalesce(rr.wymaga_zgody_pisemnej, false) as wymaga_zgody_pisemnej\n  from wersja_propozycji w\n  join semestr s on s.id = w.semestr_id\n  left join v_roczne_rozliczenie_pensum rr\n    on rr.nauczyciel_akademicki_id = w.prowadzacy_id and rr.rok_akademicki_id = s.rok_akademicki_id\n",
       "name": "v_wersja_propozycji",
       "schema": "public",
       "isExisting": false,
@@ -2778,12 +2882,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "przewidywanaLiczbaGrup": {
-          "name": "przewidywanaLiczbaGrup",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
         "liczbaGrup": {
           "name": "liczbaGrup",
           "type": "integer",
@@ -2803,7 +2901,7 @@
           "notNull": true
         }
       },
-      "definition": "\n  select\n    z.id,\n    z.plan_powierzen_id,\n    z.forma_zajec_id,\n    z.liczba_studentow,\n    z.rzeczywista_liczba_grup,\n    m.przewidywana_liczba_grup,\n    g.liczba_grup,\n    g.liczba_grup * f.liczba_godzin as liczba_godzin,\n    g.liczba_grup * f.liczba_godzin - p.obsadzone as godziny_nieobsadzone\n  from zapotrzebowanie z\n  join forma_zajec f on f.id = z.forma_zajec_id\n  join kurs k on k.id = f.kurs_id\n  cross join lateral (\n    select greatest(1, z.liczba_studentow / case f.rodzaj\n      when 'W' then case when k.ogolny then 70 else 30 end\n      when 'C' then 25\n      when 'S' then 15\n      else 10\n    end) as przewidywana_liczba_grup\n  ) m\n  cross join lateral (\n    select coalesce(z.rzeczywista_liczba_grup, m.przewidywana_liczba_grup) as liczba_grup\n  ) g\n  cross join lateral (\n    select coalesce(sum(pz.liczba_godzin), 0)::integer as obsadzone\n    from powierzenie_zajec pz\n    where pz.zapotrzebowanie_id = z.id\n  ) p\n",
+      "definition": "\n  select\n    z.id,\n    z.plan_powierzen_id,\n    z.forma_zajec_id,\n    z.liczba_studentow,\n    z.rzeczywista_liczba_grup,\n    g.liczba_grup,\n    g.liczba_grup * f.liczba_godzin as liczba_godzin,\n    g.liczba_grup * f.liczba_godzin - p.obsadzone as godziny_nieobsadzone\n  from zapotrzebowanie z\n  join forma_zajec f on f.id = z.forma_zajec_id\n  join kurs k on k.id = f.kurs_id\n  cross join lateral (\n    select coalesce(z.rzeczywista_liczba_grup, greatest(1, z.liczba_studentow / case f.rodzaj\n      when 'W' then case when k.ogolny then 70 else 30 end\n      when 'C' then 25\n      when 'S' then 15\n      else 10\n    end)) as liczba_grup\n  ) g\n  cross join lateral (\n    select coalesce(sum(pz.liczba_godzin), 0)::integer as obsadzone\n    from powierzenie_zajec pz\n    where pz.zapotrzebowanie_id = z.id\n  ) p\n",
       "name": "v_zapotrzebowanie",
       "schema": "public",
       "isExisting": false,

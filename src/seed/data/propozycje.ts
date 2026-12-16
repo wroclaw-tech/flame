@@ -1,3 +1,4 @@
+import { zaDni } from "./daty";
 import { kluczPlanu } from "./powierzenia";
 import type {
   KanalOdpowiedzi,
@@ -47,6 +48,7 @@ export type Wersja = {
   status: StatusPropozycji;
   dataAkceptacji?: string;
   dodatkowaInformacja?: string;
+  token?: string;
   pozycje: Pozycja[];
   odpowiedzi?: Odpowiedz[];
 };
@@ -59,8 +61,18 @@ const ins2026z = kluczPlanu("INS-I-S nabór 2026", "2026/27-Z");
 const ist2_2026z = kluczPlanu("IST-II-S nabór 2026", "2026/27-Z");
 const ist2025l = kluczPlanu("IST-I-S nabór 2025", "2026/27-L");
 
+const ins2026l = kluczPlanu("INS-I-S nabór 2026", "2026/27-L");
+
 const zimowaWysylka = { dataWyslania: "2026-10-02T09:00:00+02:00", terminOdpowiedzi: "2026-10-09" };
 const letniaWysylka = { dataWyslania: "2026-12-01T09:00:00+01:00", terminOdpowiedzi: "2026-12-08" };
+const otwartaWysylka = { dataWyslania: `${zaDni(-1)}T09:00:00+01:00`, terminOdpowiedzi: zaDni(14) };
+
+export const tokeny = {
+  otwarta: "00000000-0000-4000-8000-000000000001",
+  otwartaZeZgoda: "00000000-0000-4000-8000-000000000002",
+  zastapiona: "00000000-0000-4000-8000-000000000003",
+  poTerminie: "00000000-0000-4000-8000-000000000004",
+};
 
 export const propozycje: Propozycja[] = [
   {
@@ -288,6 +300,7 @@ export const propozycje: Propozycja[] = [
         numer: 1,
         ...letniaWysylka,
         status: "rozwiazana",
+        token: tokeny.zastapiona,
         pozycje: [
           { plan: ist2025l, kurs: "INZ004102", forma: "W", liczbaGodzin: 30 },
           { plan: ist2025l, kurs: "INZ004102", forma: "L", liczbaGodzin: 60 },
@@ -321,9 +334,9 @@ export const propozycje: Propozycja[] = [
       },
       {
         numer: 2,
-        dataWyslania: "2026-12-11T09:00:00+01:00",
-        terminOdpowiedzi: "2026-12-18",
+        ...otwartaWysylka,
         status: "wyslana",
+        token: tokeny.otwartaZeZgoda,
         dodatkowaInformacja: "Prośba o rezygnację z wykładu z Grafiki komputerowej nie została uwzględniona.",
         pozycje: [
           { plan: ist2025l, kurs: "INZ004102", forma: "W", liczbaGodzin: 30 },
@@ -342,6 +355,7 @@ export const propozycje: Propozycja[] = [
         numer: 1,
         ...letniaWysylka,
         status: "zaakceptowanaMilczaco",
+        token: tokeny.poTerminie,
         pozycje: [
           { plan: ist2025l, kurs: "INZ004102", forma: "L", liczbaGodzin: 30 },
           { plan: ist2025l, kurs: "INZ004103", forma: "L", liczbaGodzin: 15 },
@@ -386,10 +400,53 @@ export const propozycje: Propozycja[] = [
     wersje: [
       {
         numer: 1,
-        dataWyslania: "2026-12-11T09:00:00+01:00",
-        terminOdpowiedzi: "2026-12-18",
+        ...otwartaWysylka,
         status: "wyslana",
-        pozycje: [{ plan: ist2025l, kurs: "INZ004102", forma: "L", liczbaGodzin: 30 }],
+        token: tokeny.otwarta,
+        pozycje: [
+          { plan: ist2025l, kurs: "INZ004102", forma: "L", liczbaGodzin: 30 },
+          { plan: ins2026l, kurs: "INZ002101", forma: "L", liczbaGodzin: 30 },
+        ],
+      },
+    ],
+  },
+  {
+    prowadzacy: "katarzyna.wojcik@pwr.edu.pl",
+    semestr: "2026/27-L",
+    wersje: [
+      {
+        numer: 1,
+        ...letniaWysylka,
+        status: "zaakceptowana",
+        dataAkceptacji: "2026-12-02",
+        pozycje: [
+          { plan: ins2026l, kurs: "INZ002101", forma: "W", liczbaGodzin: 30 },
+          { plan: ins2026l, kurs: "INZ002101", forma: "L", liczbaGodzin: 90 },
+          { plan: ins2026l, kurs: "INZ002102", forma: "W", liczbaGodzin: 30 },
+          { plan: ins2026l, kurs: "INZ002102", forma: "L", liczbaGodzin: 90 },
+        ],
+        odpowiedzi: [
+          { dataOtrzymania: "2026-12-02T13:20:00+01:00", kanal: "formularz", rodzaj: "zgoda", zgodaNaPrzekroczenie: true },
+        ],
+      },
+    ],
+  },
+  {
+    prowadzacy: "pawel.kaczmarek@pwr.edu.pl",
+    semestr: "2026/27-L",
+    wersje: [
+      {
+        numer: 1,
+        ...letniaWysylka,
+        status: "zaakceptowana",
+        dataAkceptacji: "2026-12-04",
+        pozycje: [
+          { plan: ins2026l, kurs: "INZ002101", forma: "L", liczbaGodzin: 60 },
+          { plan: ins2026l, kurs: "INZ002102", forma: "L", liczbaGodzin: 60 },
+        ],
+        odpowiedzi: [
+          { dataOtrzymania: "2026-12-04T18:05:00+01:00", kanal: "formularz", rodzaj: "zgoda", zgodaNaPrzekroczenie: true },
+        ],
       },
     ],
   },

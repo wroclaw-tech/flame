@@ -12,6 +12,7 @@ import {
 } from "./organizacja";
 import {
   ekspertZewnetrzny,
+  grupaPracownicza,
   kompetencja,
   kontoUzytkownika,
   nauczycielAkademicki,
@@ -26,7 +27,6 @@ import {
   analizaAiPozycja,
   odpowiedzProwadzacego,
   pozycjaPropozycji,
-  propozycjaPrzydzialu,
   rozwiazanieUwagi,
   uwagaDoPozycji,
   wersjaPropozycji,
@@ -35,6 +35,7 @@ import {
 export const wydzialRelations = relations(wydzial, ({ many }) => ({
   kierunki: many(kierunek),
   prowadzacy: many(prowadzacy),
+  konta: many(kontoUzytkownika),
 }));
 
 export const kierunekRelations = relations(kierunek, ({ one, many }) => ({
@@ -80,7 +81,7 @@ export const semestrRelations = relations(semestr, ({ one, many }) => ({
   rozpoczeteInstancje: many(instancjaPlanu),
   planyPowierzen: many(planPowierzen),
   preferencje: many(preferencjaProwadzacego),
-  propozycje: many(propozycjaPrzydzialu),
+  wersjePropozycji: many(wersjaPropozycji),
 }));
 
 export const instancjaPlanuRelations = relations(instancjaPlanu, ({ one, many }) => ({
@@ -126,7 +127,7 @@ export const prowadzacyRelations = relations(prowadzacy, ({ one, many }) => ({
   powierzenia: many(powierzenieZajec),
   preferencje: many(preferencjaProwadzacego),
   kompetencje: many(kompetencja),
-  propozycje: many(propozycjaPrzydzialu),
+  wersjePropozycji: many(wersjaPropozycji),
 }));
 
 export const nauczycielAkademickiRelations = relations(nauczycielAkademicki, ({ one, many }) => ({
@@ -138,7 +139,15 @@ export const ekspertZewnetrznyRelations = relations(ekspertZewnetrzny, ({ one })
   prowadzacy: one(prowadzacy, { fields: [ekspertZewnetrzny.prowadzacyId], references: [prowadzacy.id] }),
 }));
 
-export const normaPensumRelations = relations(normaPensum, ({ many }) => ({
+export const grupaPracowniczaRelations = relations(grupaPracownicza, ({ many }) => ({
+  normy: many(normaPensum),
+}));
+
+export const normaPensumRelations = relations(normaPensum, ({ one, many }) => ({
+  grupaPracownicza: one(grupaPracownicza, {
+    fields: [normaPensum.grupaPracowniczaId],
+    references: [grupaPracownicza.id],
+  }),
   rozliczenia: many(roczneRozliczeniePensum),
 }));
 
@@ -152,8 +161,8 @@ export const roczneRozliczeniePensumRelations = relations(roczneRozliczeniePensu
     references: [rokAkademicki.id],
   }),
   normaPensum: one(normaPensum, {
-    fields: [roczneRozliczeniePensum.grupaPracownicza, roczneRozliczeniePensum.stanowisko],
-    references: [normaPensum.grupaPracownicza, normaPensum.stanowisko],
+    fields: [roczneRozliczeniePensum.normaPensumId],
+    references: [normaPensum.id],
   }),
   znizki: many(znizkaPensum),
 }));
@@ -178,19 +187,12 @@ export const kompetencjaRelations = relations(kompetencja, ({ one }) => ({
 
 export const kontoUzytkownikaRelations = relations(kontoUzytkownika, ({ one }) => ({
   prowadzacy: one(prowadzacy, { fields: [kontoUzytkownika.prowadzacyId], references: [prowadzacy.id] }),
-}));
-
-export const propozycjaPrzydzialuRelations = relations(propozycjaPrzydzialu, ({ one, many }) => ({
-  prowadzacy: one(prowadzacy, { fields: [propozycjaPrzydzialu.prowadzacyId], references: [prowadzacy.id] }),
-  semestr: one(semestr, { fields: [propozycjaPrzydzialu.semestrId], references: [semestr.id] }),
-  wersje: many(wersjaPropozycji),
+  wydzial: one(wydzial, { fields: [kontoUzytkownika.wydzialId], references: [wydzial.id] }),
 }));
 
 export const wersjaPropozycjiRelations = relations(wersjaPropozycji, ({ one, many }) => ({
-  propozycjaPrzydzialu: one(propozycjaPrzydzialu, {
-    fields: [wersjaPropozycji.propozycjaPrzydzialuId],
-    references: [propozycjaPrzydzialu.id],
-  }),
+  prowadzacy: one(prowadzacy, { fields: [wersjaPropozycji.prowadzacyId], references: [prowadzacy.id] }),
+  semestr: one(semestr, { fields: [wersjaPropozycji.semestrId], references: [semestr.id] }),
   pozycje: many(pozycjaPropozycji),
   odpowiedzi: many(odpowiedzProwadzacego),
   rozwiazanie: one(rozwiazanieUwagi),

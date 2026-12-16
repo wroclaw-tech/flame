@@ -11,7 +11,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { grupaPracownicza, podstawaZnizki, rodzajZajec, rola, stanowisko } from "./enums";
+import { podstawaZnizki, rodzajZajec, rola, stanowisko } from "./enums";
 import { kurs } from "./program";
 import { rokAkademicki, semestr } from "./organizacja";
 import { wydzial } from "./wydzial";
@@ -41,17 +41,38 @@ export const ekspertZewnetrzny = pgTable("ekspert_zewnetrzny", {
   numerUmowy: text(),
 });
 
+export const grupaPracownicza = pgTable(
+  "grupa_pracownicza",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    nazwa: text().notNull().unique(),
+    progZgodyPisemnej: integer().notNull(),
+    minPensumPoZnizkach: numeric({ precision: 5, scale: 2 }).notNull(),
+  },
+  (t) => [
+    check("grupa_pracownicza_prog_zgody_check", sql`${t.progZgodyPisemnej} >= 100`),
+    check("grupa_pracownicza_min_pensum_check", sql`${t.minPensumPoZnizkach} between 0 and 100`),
+  ],
+);
+
 export const normaPensum = pgTable(
   "norma_pensum",
   {
-    grupaPracownicza: grupaPracownicza().notNull(),
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    grupaPracowniczaId: integer()
+      .notNull()
+      .references(() => grupaPracownicza.id),
     stanowisko: stanowisko().notNull(),
-    pensumEtatowe: integer().notNull(),
-    progZgodyProcent: integer().notNull(),
-    limitMaksProcent: integer().notNull(),
-    minPensumPoZnizkachProcent: numeric({ precision: 5, scale: 2 }).notNull(),
+    pensumBazowe: integer().notNull(),
+    limitMaksymalny: integer().notNull(),
+    limitZeZgodaProrektora: integer(),
   },
-  (t) => [primaryKey({ columns: [t.grupaPracownicza, t.stanowisko] })],
+  (t) => [
+    unique().on(t.grupaPracowniczaId, t.stanowisko),
+    check("norma_pensum_pensum_bazowe_check", sql`${t.pensumBazowe} > 0`),
+    check("norma_pensum_limit_maksymalny_check", sql`${t.limitMaksymalny} >= 100`),
+    check("norma_pensum_limit_ze_zgoda_check", sql`${t.limitZeZgodaProrektora} > ${t.limitMaksymalny}`),
+  ],
 );
 
 export const roczneRozliczeniePensum = pgTable(
@@ -60,8 +81,7 @@ export const roczneRozliczeniePensum = pgTable(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     nauczycielAkademickiId: integer().notNull(),
     rokAkademickiId: integer().notNull(),
-    grupaPracownicza: grupaPracownicza().notNull(),
-    stanowisko: stanowisko().notNull(),
+    normaPensumId: integer().notNull(),
     wymiarEtatu: numeric({ precision: 3, scale: 2 }).notNull(),
     zgodaProrektora: boolean().notNull().default(false),
   },
@@ -79,8 +99,8 @@ export const roczneRozliczeniePensum = pgTable(
     }),
     foreignKey({
       name: "roczne_rozliczenie_pensum_norma_fk",
-      columns: [t.grupaPracownicza, t.stanowisko],
-      foreignColumns: [normaPensum.grupaPracownicza, normaPensum.stanowisko],
+      columns: [t.normaPensumId],
+      foreignColumns: [normaPensum.id],
     }),
     check("roczne_rozliczenie_pensum_wymiar_etatu_check", sql`${t.wymiarEtatu} > 0 and ${t.wymiarEtatu} <= 1`),
   ],
@@ -142,6 +162,7 @@ export const kontoUzytkownika = pgTable(
     prowadzacyId: integer()
       .unique()
       .references(() => prowadzacy.id),
+    wydzialId: integer().references(() => wydzial.id),
   },
   (t) => [check("konto_uzytkownika_role_check", sql`cardinality(${t.role}) >= 1`)],
 );

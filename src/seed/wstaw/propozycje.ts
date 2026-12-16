@@ -12,10 +12,6 @@ type Klucze = {
 
 export async function wstawPropozycje(tx: Tx, { prowadzacyId, semestrId, nazwaKursu, powierzenieId }: Klucze) {
   for (const prop of propozycje) {
-    const [propozycja] = await tx
-      .insert(schema.propozycjaPrzydzialu)
-      .values({ prowadzacyId: prowadzacyId.get(prop.prowadzacy), semestrId: semestrId.get(prop.semestr) })
-      .returning();
     const wersjaId = indeks<number>(`wersja propozycji ${prop.prowadzacy} ${prop.semestr}`);
     const rozwiazania: { odpowiedzId: number; rozwiazanie: NonNullable<Odpowiedz["rozwiazanie"]> }[] = [];
 
@@ -23,13 +19,15 @@ export async function wstawPropozycje(tx: Tx, { prowadzacyId, semestrId, nazwaKu
       const [wersja] = await tx
         .insert(schema.wersjaPropozycji)
         .values({
-          propozycjaPrzydzialuId: propozycja!.id,
+          prowadzacyId: prowadzacyId.get(prop.prowadzacy),
+          semestrId: semestrId.get(prop.semestr),
           numer: w.numer,
           dataWyslania: czas(w.dataWyslania),
           terminOdpowiedzi: w.terminOdpowiedzi,
           status: w.status,
           dataAkceptacji: w.status === "zaakceptowanaMilczaco" ? w.terminOdpowiedzi : w.dataAkceptacji,
           dodatkowaInformacja: w.dodatkowaInformacja,
+          token: w.token,
         })
         .returning();
       wersjaId.set(String(w.numer), wersja!.id);

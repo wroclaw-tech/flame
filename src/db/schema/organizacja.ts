@@ -1,4 +1,4 @@
-import { boolean, check, date, foreignKey, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { check, date, foreignKey, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { rodzajSemestru, statusZgloszenia } from "./enums";
 import { formaZajec, planStudiow } from "./program";
@@ -82,7 +82,6 @@ export const powierzenieZajec = pgTable(
       .notNull()
       .references(() => prowadzacy.id),
     liczbaGodzin: integer().notNull(),
-    poZatwierdzeniu: boolean().notNull().default(false),
     dataModyfikacji: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [check("powierzenie_zajec_liczba_godzin_check", sql`${t.liczbaGodzin} > 0`)],
